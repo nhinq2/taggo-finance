@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "deploy": "git add . && git commit -m 'Quick commit' && git push origin main",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
   "dependencies": {

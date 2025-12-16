@@ -173,10 +173,10 @@ export default function TaskManager() {
         console.log('users', users);
         if (Array.isArray(users)) {
           const formattedMembers = users.map((user: any, index: number) => ({
-            id: user._id || user.id || String(index),
-            name: user.name || user.email,
-            email: user.email || '',
-            avatar: getInitials(user.name || 'U'),
+            id: user.id?._id || String(index),
+            name: user?.id?.name || user?.id?.emai,
+            email: user?.id?.email || '',
+            avatar: getInitials(user?.id?.name || user?.id?.email || 'U'),
             color: memberColors[index % memberColors.length]
           }));
           setTeamMembers(formattedMembers);
