@@ -311,7 +311,7 @@ export interface ITodoTask {
   id?: string;
   text: string;
   completed: boolean;
-  listId: string;
+  listId: string | any;
   assignee?: ITodoAssignee | string | null;
   dueDate?: string;
   description?: string;

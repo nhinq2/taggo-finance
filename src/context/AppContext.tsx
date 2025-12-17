@@ -60,7 +60,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
       if (chatbot.chatbots.length > 0 && !currentChatbot && !chatbot.loading) {
         //load chatbot by id
        const chatbotData = await chatbotApi.getById(chatbot.chatbots[0]._id);
-       console.log('chatbotData', chatbotData);
         setCurrentChatbot(chatbotData);
       }
     };

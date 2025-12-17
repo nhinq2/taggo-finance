@@ -692,9 +692,9 @@ export default function TaskManager() {
       >
         <div
           onClick={() => setSelectedTask({ task, listId, list })}
-          className="flex items-start gap-2 p-3 rounded-lg bg-white border border-slate-200 hover:border-slate-300 hover:shadow-sm transition-all cursor-pointer"
+          className="flex items-start gap-2 p-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-sm transition-all cursor-pointer"
         >
-          <GripVertical size={16} className="text-slate-400 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
+          <GripVertical size={16} className="text-slate-400 dark:text-slate-500 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
 
           <button
             onClick={(e) => {
@@ -713,19 +713,19 @@ export default function TaskManager() {
           </button>
 
           <div className="flex-1 min-w-0">
-            <div className={`${task.completed ? 'text-slate-400 line-through' : 'text-slate-700'} break-words font-medium`}>
+            <div className={`${task.completed ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-200'} break-words font-medium`}>
               {task.text}
             </div>
 
             {task.description && (
-              <div className={`mt-1.5 text-sm ${task.completed ? 'text-slate-300 line-through' : 'text-slate-500'} break-words line-clamp-2`}>
+              <div className={`mt-1.5 text-sm ${task.completed ? 'text-slate-300 dark:text-slate-600 line-through' : 'text-slate-500 dark:text-slate-400'} break-words line-clamp-2`}>
                 {task.description}
               </div>
             )}
 
             {subtaskProgress && (
               <div className="mt-1.5 flex items-center gap-2">
-                <div className="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                   <div
                     className="h-full transition-all duration-300"
                     style={{
@@ -734,7 +734,7 @@ export default function TaskManager() {
                     }}
                   />
                 </div>
-                <span className="text-xs text-slate-500 font-medium">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                   {subtaskProgress.completed}/{subtaskProgress.total}
                 </span>
               </div>
@@ -798,18 +798,18 @@ export default function TaskManager() {
   })() : null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6 relative">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-6 relative">
       <div className={`max-w-7xl mx-auto flex gap-6 transition-all duration-300 ${selectedTask ? 'mr-[480px]' : ''}`}>
         {/* Left sidebar filters + quick actions */}
-        <div className="w-64 bg-white rounded-xl shadow-sm border border-slate-200 flex-shrink-0 flex flex-col">
-          <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="w-64 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex-shrink-0 flex flex-col">
+          <div className="p-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Filter size={18} className="text-slate-500" />
-              <span className="text-sm font-semibold text-slate-800">Filters</span>
+              <Filter size={18} className="text-slate-500 dark:text-slate-400" />
+              <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">Filters</span>
             </div>
             <button
               onClick={() => setShowNewList(true)}
-              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
             >
               <Plus size={12} />
               <span>New List</span>
@@ -817,37 +817,27 @@ export default function TaskManager() {
           </div>
           <div className="p-3 space-y-4 flex-1 overflow-auto">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500 mb-1">
                 Status
               </div>
               <div className="space-y-1">
-                <button
-                  onClick={() => setStatusFilter('all')}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${statusFilter === 'all'
-                      ? 'bg-blue-50 text-blue-600 font-medium'
-                      : 'text-slate-600 hover:bg-slate-50'
+                {[
+                  { value: 'all' as const, label: 'All tasks' },
+                  { value: 'ongoing' as const, label: 'Ongoing' },
+                  { value: 'completed' as const, label: 'Completed' },
+                ].map((filter) => (
+                  <button
+                    key={filter.value}
+                    onClick={() => setStatusFilter(filter.value)}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
+                      statusFilter === filter.value
+                        ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-medium'
+                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
                     }`}
-                >
-                  <span>All tasks</span>
-                </button>
-                <button
-                  onClick={() => setStatusFilter('ongoing')}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${statusFilter === 'ongoing'
-                      ? 'bg-blue-50 text-blue-600 font-medium'
-                      : 'text-slate-600 hover:bg-slate-50'
-                    }`}
-                >
-                  <span>Ongoing</span>
-                </button>
-                <button
-                  onClick={() => setStatusFilter('completed')}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${statusFilter === 'completed'
-                      ? 'bg-blue-50 text-blue-600 font-medium'
-                      : 'text-slate-600 hover:bg-slate-50'
-                    }`}
-                >
-                  <span>Completed</span>
-                </button>
+                  >
+                    <span>{filter.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -857,39 +847,29 @@ export default function TaskManager() {
               </div>
               <div className="space-y-2">
                 <div className="space-y-1">
-                  <button
-                    onClick={() => setOwnerFilter('all')}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${ownerFilter === 'all'
-                        ? 'bg-violet-50 text-violet-600 font-medium'
-                        : 'text-slate-600 hover:bg-slate-50'
+                  {[
+                    { value: 'all' as const, label: 'All' },
+                    { value: 'created' as const, label: 'Created by me' },
+                    { value: 'assigned' as const, label: 'Assigned to me' },
+                  ].map((filter) => (
+                    <button
+                      key={filter.value}
+                      onClick={() => setOwnerFilter(filter.value)}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
+                        ownerFilter === filter.value
+                          ? 'bg-violet-50 text-violet-600 font-medium dark:bg-violet-900/30 dark:text-violet-400'
+                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                       }`}
-                  >
-                    <span>All</span>
-                  </button>
-                  <button
-                    onClick={() => setOwnerFilter('created')}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${ownerFilter === 'created'
-                        ? 'bg-violet-50 text-violet-600 font-medium'
-                        : 'text-slate-600 hover:bg-slate-50'
-                      }`}
-                  >
-                    <span>Created by me</span>
-                  </button>
-                  <button
-                    onClick={() => setOwnerFilter('assigned')}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${ownerFilter === 'assigned'
-                        ? 'bg-violet-50 text-violet-600 font-medium'
-                        : 'text-slate-600 hover:bg-slate-50'
-                      }`}
-                  >
-                    <span>Assigned to me</span>
-                  </button>
+                    >
+                      <span>{filter.label}</span>
+                    </button>
+                  ))}
                   <div className="space-y-1 border-t border-slate-200 my-3"/>
                   <button
                     onClick={() => setUserFilterId('all')}
                     className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs transition-colors ${userFilterId === 'all'
-                        ? 'bg-violet-50 text-violet-600 font-medium'
-                        : 'text-slate-600 hover:bg-slate-50'
+                        ? 'bg-violet-50 text-violet-600 font-medium dark:bg-violet-900/30 dark:text-violet-400'
+                        : 'text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
                       }`}
                   >
                     <span>All users</span>
@@ -899,8 +879,8 @@ export default function TaskManager() {
                       key={member.id}
                       onClick={() => setUserFilterId(String(member.id))}
                       className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition-colors ${userFilterId === String(member.id)
-                          ? 'bg-violet-50 text-violet-600 font-medium'
-                          : 'text-slate-600 hover:bg-slate-50'
+                          ? 'bg-violet-50 text-violet-600 font-medium dark:bg-violet-900/30 dark:text-violet-400'
+                          : 'text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
                         }`}
                     >
                       <div
@@ -921,60 +901,26 @@ export default function TaskManager() {
                 Due date
               </div>
               <div className="space-y-1">
-                <button
-                  onClick={() => setDueFilter('all')}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${dueFilter === 'all'
-                      ? 'bg-emerald-50 text-emerald-600 font-medium'
-                      : 'text-slate-600 hover:bg-slate-50'
+                {[
+                  { value: 'all' as const, label: 'All', activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
+                  { value: 'overdue' as const, label: 'Overdue', activeClass: 'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400' },
+                  { value: 'today' as const, label: 'Due today', activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
+                  { value: 'this_week' as const, label: 'Due this week', activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
+                  { value: 'this_month' as const, label: 'Due this month', activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
+                  { value: 'no_due' as const, label: 'No due date', activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
+                ].map((filter) => (
+                  <button
+                    key={filter.value}
+                    onClick={() => setDueFilter(filter.value)}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
+                      dueFilter === filter.value
+                        ? `${filter.activeClass} font-medium`
+                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
-                >
-                  <span>All</span>
-                </button>
-                <button
-                  onClick={() => setDueFilter('overdue')}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${dueFilter === 'overdue'
-                      ? 'bg-red-50 text-red-600 font-medium'
-                      : 'text-slate-600 hover:bg-slate-50'
-                    }`}
-                >
-                  <span>Overdue</span>
-                </button>
-                <button
-                  onClick={() => setDueFilter('today')}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${dueFilter === 'today'
-                      ? 'bg-emerald-50 text-emerald-600 font-medium'
-                      : 'text-slate-600 hover:bg-slate-50'
-                    }`}
-                >
-                  <span>Due today</span>
-                </button>
-                <button
-                  onClick={() => setDueFilter('this_week')}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${dueFilter === 'this_week'
-                      ? 'bg-emerald-50 text-emerald-600 font-medium'
-                      : 'text-slate-600 hover:bg-slate-50'
-                    }`}
-                >
-                  <span>Due this week</span>
-                </button>
-                <button
-                  onClick={() => setDueFilter('this_month')}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${dueFilter === 'this_month'
-                      ? 'bg-emerald-50 text-emerald-600 font-medium'
-                      : 'text-slate-600 hover:bg-slate-50'
-                    }`}
-                >
-                  <span>Due this month</span>
-                </button>
-                <button
-                  onClick={() => setDueFilter('no_due')}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${dueFilter === 'no_due'
-                      ? 'bg-emerald-50 text-emerald-600 font-medium'
-                      : 'text-slate-600 hover:bg-slate-50'
-                    }`}
-                >
-                  <span>No due date</span>
-                </button>
+                  >
+                    <span>{filter.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -990,11 +936,11 @@ export default function TaskManager() {
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1 bg-white rounded-lg p-1 border border-slate-200">
+              <div className="flex items-center gap-1 bg-white dark:bg-slate-800 rounded-lg p-1 border border-slate-200 dark:border-slate-700">
                 <button
                   onClick={() => setViewMode('list')}
                   className={`p-2 rounded transition-colors ${viewMode === 'list'
-                      ? 'bg-blue-100 text-blue-600'
+                      ? 'bg-blue-100 text-blue-600 '
                       : 'text-slate-600 hover:bg-slate-100'
                     }`}
                   title="List View"
@@ -1004,8 +950,8 @@ export default function TaskManager() {
                 <button
                   onClick={() => setViewMode('kanban')}
                   className={`p-2 rounded transition-colors ${viewMode === 'kanban'
-                      ? 'bg-blue-100 text-blue-600'
-                      : 'text-slate-600 hover:bg-slate-100'
+                      ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'
                     }`}
                   title="Kanban View"
                 >
@@ -1132,12 +1078,12 @@ export default function TaskManager() {
                   return true;
                 });
                 return (
-                  <div key={list._id || list.id} className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+                  <div key={list._id || list.id} className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
                     <div className="p-4 flex items-center justify-between" style={{ borderLeft: `4px solid ${list.color}` }}>
                       <div className="flex items-center gap-3 flex-1">
                         <button
                           onClick={() => toggleListCollapse(list._id || list.id)}
-                          className="text-slate-400 hover:text-slate-600 transition-colors"
+                          className="text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 transition-colors"
                         >
                           {list.collapsed ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
                         </button>
@@ -1152,13 +1098,13 @@ export default function TaskManager() {
                               if (e.key === 'Enter') updateListName(list._id || list.id, (e.target as HTMLInputElement).value);
                               if (e.key === 'Escape') setEditingList(null);
                             }}
-                            className="text-xl font-semibold text-slate-800 border-b-2 border-blue-500 outline-none px-1"
+                            className="text-xl font-semibold text-slate-800 dark:text-slate-200 bg-transparent border-b-2 border-blue-500 outline-none px-1"
                           />
                         ) : (
-                          <h2 className="text-xl font-semibold text-slate-800">{list.name}</h2>
+                          <h2 className="text-xl font-semibold text-slate-800 dark:text-slate-200">{list.name}</h2>
                         )}
 
-                        <span className="text-sm text-slate-500">
+                        <span className="text-sm text-slate-500 dark:text-slate-400">
                           {stats.completed}/{stats.total}
                         </span>
 
@@ -1166,8 +1112,8 @@ export default function TaskManager() {
                           <button
                             onClick={() => setShowPrivacyMenu(showPrivacyMenu === list.id ? null : list.id)}
                             className={`p-1.5 rounded transition-colors ${list.privacy === 'private'
-                              ? 'text-slate-500 hover:bg-slate-100'
-                              : 'text-blue-600 hover:bg-blue-50'
+                              ? 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'
+                              : 'text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30'
                               }`}
                             title={list.privacy === 'private' ? 'Private' : 'Shared'}
                           >
@@ -1175,29 +1121,29 @@ export default function TaskManager() {
                           </button>
 
                           {showPrivacyMenu === (list._id || list.id) && (
-                            <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-slate-200 z-50">
+                            <div className="absolute top-full left-0 mt-2 w-64 bg-white dark:bg-slate-800 rounded-lg shadow-lg border border-slate-200 dark:border-slate-700 z-50">
                               <div className="p-2">
                                 <button
                                   onClick={() => updateListPrivacy(list._id || list.id, 'private')}
-                                  className={`w-full flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-50 transition-colors ${list.privacy === 'private' ? 'bg-slate-100' : ''
+                                  className={`w-full flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors ${list.privacy === 'private' ? 'bg-slate-100 dark:bg-slate-700' : ''
                                     }`}
                                 >
-                                  <Lock size={18} className="text-slate-600" />
+                                  <Lock size={18} className="text-slate-600 dark:text-slate-400" />
                                   <div className="text-left">
-                                    <div className="font-medium text-slate-800">Private</div>
-                                    <div className="text-xs text-slate-500">Only you can see this</div>
+                                    <div className="font-medium text-slate-800 dark:text-slate-200">Private</div>
+                                    <div className="text-xs text-slate-500 dark:text-slate-400">Only you can see this</div>
                                   </div>
                                 </button>
 
                                 <button
                                   onClick={() => updateListPrivacy(list._id || list.id, 'shared')}
-                                  className={`w-full flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-50 transition-colors ${list.privacy === 'shared' ? 'bg-slate-100' : ''
+                                  className={`w-full flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors ${list.privacy === 'shared' ? 'bg-slate-100 dark:bg-slate-700' : ''
                                     }`}
                                 >
-                                  <Users size={18} className="text-blue-600" />
+                                  <Users size={18} className="text-blue-600 dark:text-blue-400" />
                                   <div className="text-left">
-                                    <div className="font-medium text-slate-800">Shared</div>
-                                    <div className="text-xs text-slate-500">Share with team members</div>
+                                    <div className="font-medium text-slate-800 dark:text-slate-200">Shared</div>
+                                    <div className="text-xs text-slate-500 dark:text-slate-400">Share with team members</div>
                                   </div>
                                 </button>
 
@@ -1272,7 +1218,7 @@ export default function TaskManager() {
                             onKeyDown={(e) => {
                               if (e.key === 'Enter') addTask(list._id || list.id);
                             }}
-                            className="flex-1 px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="flex-1 px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                           />
                           <button
                             onClick={() => addTask(list._id || list.id)}
@@ -1289,7 +1235,7 @@ export default function TaskManager() {
               })}
 
               {showNewList ? (
-                <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
+                <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 p-4">
                   <div className="flex gap-2">
                     <input
                       type="text"
@@ -1304,7 +1250,7 @@ export default function TaskManager() {
                           setNewListName('');
                         }
                       }}
-                      className="flex-1 px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="flex-1 px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     />
                     <button
                       onClick={addList}

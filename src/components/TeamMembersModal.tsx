@@ -100,7 +100,7 @@ export default function TeamMembersModal({
         <div className="p-6 border-t border-slate-200 bg-slate-50">
           <button
             onClick={() => setShowMembersModal(false)}
-            className="w-full px-4 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-900 transition-colors"
+            className="w-full px-4 py-2 bg-slate-800 text-white rounded-lg hover:bg-white dark:bg-slate-900 transition-colors"
           >
             Done
           </button>

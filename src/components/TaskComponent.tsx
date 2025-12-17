@@ -49,21 +49,21 @@ export default function TaskComponent({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black bg-opacity-20 z-40"
+        className="fixed inset-0 bg-black bg-opacity-20 dark:bg-opacity-40 z-40"
         onClick={onClose}
       />
       
       {/* Sheet */}
-      <div className="fixed top-0 right-0 h-full w-[480px] bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-out overflow-y-auto">
+      <div className="fixed top-0 right-0 h-full w-[480px] bg-white dark:bg-slate-900 shadow-2xl z-50 transform transition-transform duration-300 ease-out overflow-y-auto">
         <div className="p-6">
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-slate-800">Task Details</h2>
+            <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Task Details</h2>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
             >
-              <X size={20} className="text-slate-600" />
+              <X size={20} className="text-slate-600 dark:text-slate-400" />
             </button>
           </div>
 
@@ -71,21 +71,21 @@ export default function TaskComponent({
           <div className="space-y-6">
             {/* Title */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">Title</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Title</label>
               <input
                 type="text"
                 defaultValue={task.text}
                 onBlur={(e) => {
                   onUpdateTask(listId, taskId, { text: e.target.value });
                 }}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100"
                 placeholder="Task title..."
               />
             </div>
 
             {/* Description */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">Description</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Description</label>
               <textarea
                 defaultValue={task.description || ''}
                 onBlur={(e) => {
@@ -93,13 +93,13 @@ export default function TaskComponent({
                 }}
                 placeholder="Add a description..."
                 rows={4}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm resize-none"
+                className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm resize-none text-slate-900 dark:text-slate-100"
               />
             </div>
 
             {/* Subtasks */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">Subtasks</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Subtasks</label>
               <div className="space-y-2 mb-3">
                 {task.subtasks?.map((subtask: any) => (
                   <div key={subtask.id || subtask._id} className="flex items-center gap-2 group/subtask">
@@ -114,17 +114,17 @@ export default function TaskComponent({
                           <Check size={12} />
                         </div>
                       ) : (
-                        <Circle size={20} className="text-slate-300" />
+                        <Circle size={20} className="text-slate-300 dark:text-slate-600" />
                       )}
                     </button>
-                    <span className={`flex-1 text-sm ${subtask.completed ? 'line-through text-slate-400' : 'text-slate-700'}`}>
+                    <span className={`flex-1 text-sm ${subtask.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300'}`}>
                       {subtask.text}
                     </span>
                     <button
                       onClick={() => {
                         onDeleteSubtask(listId, taskId, subtask.id || subtask._id);
                       }}
-                      className="opacity-0 group-hover/subtask:opacity-100 p-1 text-slate-400 hover:text-red-600"
+                      className="opacity-0 group-hover/subtask:opacity-100 p-1 text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400"
                     >
                       <X size={16} />
                     </button>
@@ -158,7 +158,7 @@ export default function TaskComponent({
                       setNewSubtaskText('');
                     }
                   }}
-                  className="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100"
                 />
                 <button
                   onClick={() => {
@@ -169,7 +169,7 @@ export default function TaskComponent({
                     }
                     setNewSubtaskText('');
                   }}
-                  className="px-3 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg transition-colors"
+                  className="px-3 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-lg transition-colors text-slate-700 dark:text-slate-200"
                 >
                   <Plus size={16} />
                 </button>
@@ -179,10 +179,10 @@ export default function TaskComponent({
             {/* Assignee and Due Date */}
             <div className="grid grid-cols-2 gap-4">
               <div className="relative">
-                <label className="block text-sm font-medium text-slate-700 mb-2">Assignee</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Assignee</label>
                 <button
                   onClick={() => setShowAssigneeDropdown(showAssigneeDropdown === taskId ? null : taskId)}
-                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm flex items-center gap-2 bg-white hover:bg-slate-50"
+                  className="w-full px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm flex items-center gap-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
                   {getAssigneeName(task.assignee) ? (
                     <>
@@ -192,22 +192,22 @@ export default function TaskComponent({
                       >
                         {getAssigneeName(task.assignee)?.avatar}
                       </div>
-                      <span className="flex-1 text-left">{getAssigneeName(task.assignee)?.name}</span>
+                      <span className="flex-1 text-left text-slate-900 dark:text-slate-100">{getAssigneeName(task.assignee)?.name}</span>
                     </>
                   ) : (
-                    <span className="flex-1 text-left text-slate-400">Select assignee...</span>
+                    <span className="flex-1 text-left text-slate-400 dark:text-slate-500">Select assignee...</span>
                   )}
-                  <ChevronDown size={16} className="text-slate-400" />
+                  <ChevronDown size={16} className="text-slate-400 dark:text-slate-500" />
                 </button>
 
                 {showAssigneeDropdown === taskId && (
-                  <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-lg border border-slate-200 z-50 max-h-48 overflow-y-auto">
+                  <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-slate-800 rounded-lg shadow-lg border border-slate-200 dark:border-slate-700 z-50 max-h-48 overflow-y-auto">
                     <button
                       onClick={() => {
                         onUpdateTask(listId, taskId, { assignee: null });
                         setShowAssigneeDropdown(null);
                       }}
-                      className="w-full px-3 py-2 text-left hover:bg-slate-50 text-sm text-slate-500"
+                      className="w-full px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-700 text-sm text-slate-500 dark:text-slate-400"
                     >
                       Unassigned
                     </button>
@@ -218,7 +218,7 @@ export default function TaskComponent({
                           onUpdateTask(listId, taskId, { assignee: { userId: member.id, name: member.name } });
                           setShowAssigneeDropdown(null);
                         }}
-                        className="w-full px-3 py-2 text-left hover:bg-slate-50 flex items-center gap-2"
+                        className="w-full px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2"
                       >
                         <div
                           className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium"
@@ -226,7 +226,7 @@ export default function TaskComponent({
                         >
                           {member.avatar}
                         </div>
-                        <span className="text-sm text-slate-700">{member.name}</span>
+                        <span className="text-sm text-slate-700 dark:text-slate-300">{member.name}</span>
                       </button>
                     ))}
                   </div>
@@ -234,24 +234,24 @@ export default function TaskComponent({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">Due Date</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Due Date</label>
                 <input
-                  type="date"
+                  type="datetime-local"
                   defaultValue={task.dueDate}
                   onChange={(e) => {
                     onUpdateTask(listId, taskId, { dueDate: e.target.value });
                   }}
-                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                  className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm text-slate-900 dark:text-slate-100"
                 />
               </div>
             </div>
 
             {/* Tags */}
             <div className="relative">
-              <label className="block text-sm font-medium text-slate-700 mb-2">Tags</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Tags</label>
               <button
                 onClick={() => setShowTagsDropdown(showTagsDropdown === taskId ? null : taskId)}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm flex items-center gap-2 bg-white hover:bg-slate-50 min-h-[44px]"
+                className="w-full px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm flex items-center gap-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 min-h-[44px]"
               >
                 <div className="flex-1 flex flex-wrap gap-1">
                   {task.tags?.length > 0 ? (
@@ -272,19 +272,19 @@ export default function TaskComponent({
                       ) : null;
                     })
                   ) : (
-                    <span className="text-slate-400">Add tags...</span>
+                    <span className="text-slate-400 dark:text-slate-500">Add tags...</span>
                   )}
                 </div>
-                <ChevronDown size={16} className="text-slate-400 flex-shrink-0" />
+                <ChevronDown size={16} className="text-slate-400 dark:text-slate-500 flex-shrink-0" />
               </button>
 
               {showTagsDropdown === taskId && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-lg border border-slate-200 z-50 max-h-64 overflow-y-auto">
+                <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-slate-800 rounded-lg shadow-lg border border-slate-200 dark:border-slate-700 z-50 max-h-64 overflow-y-auto">
                   <div className="p-2">
                     {availableTags.map(tag => (
                       <label
                         key={tag.id}
-                        className="flex items-center gap-2 px-3 py-2 hover:bg-slate-50 rounded cursor-pointer"
+                        className="flex items-center gap-2 px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-700 rounded cursor-pointer"
                       >
                         <input
                           type="checkbox"
@@ -311,10 +311,10 @@ export default function TaskComponent({
             </div>
 
             {/* Actions */}
-            <div className="flex items-center justify-between pt-4 border-t border-slate-200">
+            <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-700">
               <button
                 onClick={handleDeleteTask}
-                className="px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors text-sm font-medium"
+                className="px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors text-sm font-medium"
               >
                 Delete Task
               </button>

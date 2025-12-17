@@ -8,6 +8,8 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 // import { useDatabase } from './hooks/useDatabase';
 import { useAppContext } from './context/AppContext';
 // import TaskReports from './components/TaskReports';
+import { GanttChart } from './components/GanttChart';
+
 
 // Component to handle SSO authentication
 function SSOHandler({ children }: { children: React.ReactNode }) {
@@ -69,10 +71,11 @@ function MainLayout() {
     <div className="flex bg-gray-50 min-h-screen">
       {/* <Sidebar /> */}
       <div className="flex-1">
-        <main className="p-8">
+        <main>
           <Routes>
             <Route path="/" element={<Navigate to="/home" replace />} />
             <Route path="/home" element={<TaskManager />} />
+            <Route path="/gantt" element={<GanttChart />} />
             {/* <Route path="/reports" element={<TaskReports />} /> */}
           </Routes>
         </main>
