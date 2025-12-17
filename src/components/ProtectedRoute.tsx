@@ -41,14 +41,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   }
 
   // Redirect to agent setup if no agents exist and not already on setup page
-  if (chatbots.length === 0 && location.pathname !== '/setup-agent') {
-    return <Navigate to="/setup-agent" replace />;
+  if (chatbots.length === 0 && location.pathname !== '/select-agent') {
+    return <Navigate to="/select-agent" replace />;
   }
 
   // Redirect from setup page if agents exist
-  if (chatbots.length > 0 && location.pathname === '/setup-agent') {
-    return <Navigate to="/posts" replace />;
-  }
+  // if (chatbots.length > 0 && location.pathname === '/select-agent') {
+  //   return <Navigate to="/home" replace />;
+  // }
 
   return <>{children}</>;
 };

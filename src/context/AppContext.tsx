@@ -54,13 +54,48 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   const [currentChatbot, setCurrentChatbot] = useState<IChatbot | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
 
+  // Persist current chatbot selection in localStorage
+  const handleSetCurrentChatbot = (chatbotValue: IChatbot | null) => {
+    setCurrentChatbot(chatbotValue);
+
+    if (typeof window !== 'undefined') {
+      if (chatbotValue?._id) {
+        window.localStorage.setItem('botId', chatbotValue._id);
+      } else {
+        window.localStorage.removeItem('botId');
+      }
+    }
+  };
+
   // Initialize current chatbot when chatbots are loaded
   useEffect(() => {
     const initializeChatbot = async () => {
       if (chatbot.chatbots.length > 0 && !currentChatbot && !chatbot.loading) {
-        //load chatbot by id
-       const chatbotData = await chatbotApi.getById(chatbot.chatbots[0]._id);
-        setCurrentChatbot(chatbotData);
+        try {
+          let targetBotId: string | undefined;
+
+          // Try to restore last selected bot from localStorage
+          if (typeof window !== 'undefined') {
+            const storedBotId = window.localStorage.getItem('botId') || undefined;
+            if (
+              storedBotId &&
+              chatbot.chatbots.some((bot: IChatbot) => bot._id === storedBotId)
+            ) {
+              targetBotId = storedBotId;
+            }
+          }
+
+          // Fallback to first chatbot if stored id is missing or invalid
+          if (!targetBotId) {
+            targetBotId = chatbot.chatbots[0]._id;
+          }
+
+          // Load chatbot by id and set as current
+          const chatbotData = await chatbotApi.getById(targetBotId);
+          handleSetCurrentChatbot(chatbotData);
+        } catch (error) {
+          console.error('Failed to initialize chatbot:', error);
+        }
       }
     };
     
@@ -96,7 +131,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     updateChatbot: chatbot.updateChatbot,
     deleteChatbot: chatbot.deleteChatbot,
     getChatbotById: chatbotApi.getById,
-    setCurrentChatbot,
+    setCurrentChatbot: handleSetCurrentChatbot,
     
     // App state
     isInitialized,

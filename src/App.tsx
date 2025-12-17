@@ -9,7 +9,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { useAppContext } from './context/AppContext';
 // import TaskReports from './components/TaskReports';
 import { GanttChart } from './components/GanttChart';
-
+import SelectAgent from './components/SelectAgent';
 
 // Component to handle SSO authentication
 function SSOHandler({ children }: { children: React.ReactNode }) {
@@ -76,6 +76,7 @@ function MainLayout() {
             <Route path="/" element={<Navigate to="/home" replace />} />
             <Route path="/home" element={<TaskManager />} />
             <Route path="/gantt" element={<GanttChart />} />
+            <Route path="/select-agent" element={<SelectAgent />} />
             {/* <Route path="/reports" element={<TaskReports />} /> */}
           </Routes>
         </main>
