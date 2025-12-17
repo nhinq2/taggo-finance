@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useAppContext } from '../context/AppContext';
 import TaskComponent from './TaskComponent';
 import { ITodoList, ITodoTask } from '../types';
+import { useNavigate } from 'react-router-dom';
 
 // Types for reducer (kept broad to avoid over-constraining dispatch)
 interface TaskManagerState {
@@ -170,7 +171,6 @@ export default function TaskManager() {
     const loadTeamMembers = async () => {
       try {
         const users = currentChatbot?.users || [];
-        console.log('users', users);
         if (Array.isArray(users)) {
           const formattedMembers = users.map((user: any, index: number) => ({
             id: user.id?._id || String(index),
@@ -222,11 +222,12 @@ export default function TaskManager() {
   const [userFilterId, setUserFilterId] = useState<'all' | string>('all');
   const [userFilterMode, setUserFilterMode] = useState<'both' | 'owner' | 'assignee'>('both');
 
-  // Load task lists and tasks from API
+  // Load task lists and tasks from API (scoped to current chatbot)
   useEffect(() => {
     const loadTasks = async () => {
-      if (!user) {
+      if (!user || !currentChatbot?._id) {
         dispatch({ type: 'SET_LOADING', payload: false });
+        dispatch({ type: 'SET_LISTS', payload: [] });
         return;
       }
 
@@ -234,32 +235,47 @@ export default function TaskManager() {
         dispatch({ type: 'SET_LOADING', payload: true });
         dispatch({ type: 'SET_ERROR', payload: null });
 
-        // Load task lists
-        const taskLists = await todosApi.getLists({ owner: user._id || user.id });
+        // Load task lists for this chatbot
+        const taskLists = await todosApi.getLists({
+          owner: user._id || user.id,
+          botId: currentChatbot._id,
+        });
 
         // Load all tasks for each list
         const listsWithTasks = await Promise.all(
           (Array.isArray(taskLists) ? taskLists : []).map(async (list: ITodoList) => {
             try {
-              const tasks = await todosApi.getTasks({ listId: list._id || list.id });
+              const tasks = await todosApi.getTasks({ listId: list._id || list.id, botId: currentChatbot._id });
+              // Guard by botId in case backend doesn't filter perfectly
+              const filteredTasks = (Array.isArray(tasks) ? tasks : []).filter((task: ITodoTask) => {
+                const rawBotId = (task as any).botId;
+                const taskBotId =
+                  rawBotId && typeof rawBotId === 'object'
+                    ? (rawBotId as any)._id || (rawBotId as any).id
+                    : rawBotId;
+
+                if (!taskBotId || !currentChatbot._id) return true;
+                return String(taskBotId) === String(currentChatbot._id);
+              });
+
               return {
                 ...list,
                 id: list._id || list.id,
-                tasks: Array.isArray(tasks) ? tasks.map((task: ITodoTask) => ({
+                tasks: filteredTasks.map((task: ITodoTask) => ({
                   ...task,
                   id: task._id || task.id,
                   listId: list._id || list.id,
                   assignee: (task as any).assignee?.userId || task.assignee,
                   tags: task.tags || [],
-                  subtasks: task.subtasks || []
-                })) : []
+                  subtasks: task.subtasks || [],
+                })),
               };
             } catch (err) {
               console.error(`Error loading tasks for list ${list._id || list.id}:`, err);
               return {
                 ...list,
                 id: list._id || list.id,
-                tasks: []
+                tasks: [],
               };
             }
           })
@@ -268,19 +284,22 @@ export default function TaskManager() {
         dispatch({ type: 'SET_LISTS', payload: listsWithTasks });
       } catch (err: any) {
         console.error('Error loading tasks:', err);
-        dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || 'Failed to load tasks' });
+        dispatch({
+          type: 'SET_ERROR',
+          payload: err.response?.data?.error || err.message || 'Failed to load tasks',
+        });
       } finally {
         dispatch({ type: 'SET_LOADING', payload: false });
       }
     };
 
     loadTasks();
-  }, [user]);
+  }, [user, currentChatbot?._id]);
 
   const [newListName, setNewListName] = useState('');
   const [showNewList, setShowNewList] = useState(false);
   const [editingList, setEditingList] = useState(null);
-  const [selectedTask, setSelectedTask] = useState<{ task: any; listId: string; list: any } | null>(null);
+  const [selectedTask, setSelectedTask] = useState<{ task: any; listId: any; list: any } | null>(null);
   const [showPrivacyMenu, setShowPrivacyMenu] = useState(null);
   const [newTaskText, setNewTaskText] = useState<Record<string, string>>({});
   const [draggedTask, setDraggedTask] = useState<any>(null);
@@ -290,7 +309,7 @@ export default function TaskManager() {
   const colors = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#ef4444'];
 
   const addList = useCallback(async () => {
-    if (newListName.trim() && user) {
+    if (newListName.trim() && user && currentChatbot?._id) {
       try {
         const newList = await todosApi.createList({
           name: newListName,
@@ -298,7 +317,7 @@ export default function TaskManager() {
           privacy: 'private',
           owner: user._id || user.id,
           order: lists.length,
-          botId: currentChatbot?._id,
+          botId: currentChatbot._id,
         });
         dispatch({
           type: 'ADD_LIST',
@@ -577,6 +596,10 @@ export default function TaskManager() {
     return availableTags.find(t => t.id === tagId);
   };
 
+  // Remove client-only `id` field before sending subtasks to API
+  const normalizeSubtasksForApi = (subtasks: any[]) =>
+    (subtasks || []).map(({ id, ...rest }) => rest);
+
   const addSubtask = async (listId: string, taskId: string, subtaskText: string) => {
     if (!subtaskText.trim()) return;
 
@@ -590,13 +613,18 @@ export default function TaskManager() {
     }];
 
     try {
-      await todosApi.updateTask(taskId, { subtasks: newSubtasks });
+      const apiSubtasks = normalizeSubtasksForApi(newSubtasks);
+      await todosApi.updateTask(taskId, { subtasks: apiSubtasks });
       dispatch({
         type: 'UPDATE_SUBTASKS',
         payload: {
           listId,
           taskId,
-          subtasks: newSubtasks.map((st, idx) => ({ ...st, id: st.id || Date.now() + idx }))
+          // Ensure each subtask has a stable client-side id for UI interactions
+          subtasks: apiSubtasks.map((st, idx) => ({
+            ...st,
+            id: (st as any).id || (st as any)._id || Date.now() + idx,
+          })),
         }
       });
     } catch (err: any) {
@@ -625,11 +653,22 @@ export default function TaskManager() {
         text,
         completed: false
       }))
-    ].map((st, idx) => ({ ...st, id: st.id || Date.now() + idx }));
+    ];
 
     try {
-      await todosApi.updateTask(taskId, { subtasks: newSubtasks });
-      dispatch({ type: 'UPDATE_SUBTASKS', payload: { listId, taskId, subtasks: newSubtasks } });
+      const apiSubtasks = normalizeSubtasksForApi(newSubtasks);
+      await todosApi.updateTask(taskId, { subtasks: apiSubtasks });
+      dispatch({
+        type: 'UPDATE_SUBTASKS',
+        payload: {
+          listId,
+          taskId,
+          subtasks: apiSubtasks.map((st, idx) => ({
+            ...st,
+            id: (st as any).id || (st as any)._id || Date.now() + idx,
+          })),
+        },
+      });
     } catch (err: any) {
       console.error('Error adding subtasks:', err);
       dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || 'Failed to add subtasks' });
@@ -646,8 +685,16 @@ export default function TaskManager() {
     );
 
     try {
-      await todosApi.updateTask(taskId, { subtasks: updatedSubtasks });
-      dispatch({ type: 'UPDATE_SUBTASKS', payload: { listId, taskId, subtasks: updatedSubtasks } });
+      const apiSubtasks = normalizeSubtasksForApi(updatedSubtasks);
+      await todosApi.updateTask(taskId, { subtasks: apiSubtasks });
+      dispatch({
+        type: 'UPDATE_SUBTASKS',
+        payload: {
+          listId,
+          taskId,
+          subtasks: updatedSubtasks,
+        },
+      });
     } catch (err: any) {
       console.error('Error toggling subtask:', err);
     }
@@ -661,8 +708,16 @@ export default function TaskManager() {
     const updatedSubtasks = task.subtasks.filter((st: any) => (st.id || st._id) !== subtaskId);
 
     try {
-      await todosApi.updateTask(taskId, { subtasks: updatedSubtasks });
-      dispatch({ type: 'UPDATE_SUBTASKS', payload: { listId, taskId, subtasks: updatedSubtasks } });
+      const apiSubtasks = normalizeSubtasksForApi(updatedSubtasks);
+      await todosApi.updateTask(taskId, { subtasks: apiSubtasks });
+      dispatch({
+        type: 'UPDATE_SUBTASKS',
+        payload: {
+          listId,
+          taskId,
+          subtasks: updatedSubtasks,
+        },
+      });
     } catch (err: any) {
       console.error('Error deleting subtask:', err);
     }
@@ -678,6 +733,8 @@ export default function TaskManager() {
     setDraggedTask({ task, fromListId: listId });
     e.dataTransfer.effectAllowed = 'move';
   };
+
+  const navigate = useNavigate();
 
 
   const TaskCard = ({ task, listId, list }: { task: any; listId: string; list: any }) => {
@@ -792,10 +849,16 @@ export default function TaskManager() {
   };
 
   // Get current task for sheet if one is selected
-  const currentTaskForSheet = selectedTask ? (() => {
-    const list = lists.find(l => (l._id || l.id) === selectedTask.listId);
-    return list?.tasks?.find((t: any) => (t._id || t.id) === (selectedTask.task._id || selectedTask.task.id));
-  })() : null;
+  const currentTaskForSheet = selectedTask
+    ? (() => {
+        const selectedListId =
+          (selectedTask.listId as any)?._id || (selectedTask.listId as any)?.id || selectedTask.listId;
+        const list = lists.find(l => (l._id || l.id) === selectedListId);
+        return list?.tasks?.find(
+          (t: any) => (t._id || t.id) === (selectedTask.task._id || selectedTask.task.id),
+        );
+      })()
+    : null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-6 relative">
@@ -948,12 +1011,12 @@ export default function TaskManager() {
                   <Menu size={18} />
                 </button>
                 <button
-                  onClick={() => setViewMode('kanban')}
+                  onClick={() => navigate('/gantt')}
                   className={`p-2 rounded transition-colors ${viewMode === 'kanban'
                       ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'
                     }`}
-                  title="Kanban View"
+                  title="Gantt Chart View"
                 >
                   <LayoutGrid size={18} />
                 </button>

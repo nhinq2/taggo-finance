@@ -185,7 +185,7 @@ export const todosApi = {
   },
 
   // Task Todos
-  async getTasks(params?: { listId?: string; completed?: boolean; createdBy?: string; assignee?: string; page?: number; limit?: number }): Promise<ITodoTask[]> {
+  async getTasks(params?: { botId?: string; listId?: string; completed?: boolean; createdBy?: string; assignee?: string; page?: number; limit?: number }): Promise<ITodoTask[]> {
     const response = await apiClient.get('/todos/tasks', { params });
     const raw = response.data as any;
     return (Array.isArray(raw) ? raw : raw?.data ?? []) as ITodoTask[];

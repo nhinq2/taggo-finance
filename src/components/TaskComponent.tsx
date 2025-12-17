@@ -40,6 +40,19 @@ export default function TaskComponent({
 
   const taskId = task._id || task.id;
 
+  // Format date to work with <input type="datetime-local">
+  const formatDateTimeLocal = (value?: string | Date) => {
+    if (!value) return '';
+    const date = new Date(value);
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const year = date.getFullYear();
+    const month = pad(date.getMonth() + 1);
+    const day = pad(date.getDate());
+    const hours = pad(date.getHours());
+    const minutes = pad(date.getMinutes());
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  };
+
   const handleDeleteTask = () => {
     onDeleteTask(listId, taskId);
     onClose();
@@ -237,7 +250,7 @@ export default function TaskComponent({
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Due Date</label>
                 <input
                   type="datetime-local"
-                  defaultValue={task.dueDate}
+                  defaultValue={formatDateTimeLocal(task.dueDate)}
                   onChange={(e) => {
                     onUpdateTask(listId, taskId, { dueDate: e.target.value });
                   }}

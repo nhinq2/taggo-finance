@@ -2,31 +2,33 @@ import { useEffect, useState, useCallback } from 'react';
 import { todosApi } from '../services/api';
 import { ITodoList, ITodoTask, ITodoMember } from '../types';
 import { useAppContext } from '../context/AppContext';
+import { useAuth } from '../hooks/useAuth';
 import { Modal } from './Modal';
 import { TaskForm } from './TaskForm';
 import TaskComponent from './TaskComponent';
-import { Loader2, Plus, CheckCircle2, Clock } from 'lucide-react';
+import { Loader2, Plus, CheckCircle2, Clock, ArrowLeft, Menu } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 // Utility functions
 function getMonthsInRange(start: Date, end: Date) {
   const months: Array<{ name: string; weeks: number }> = [];
   const current = new Date(start);
-  
+
   while (current <= end) {
     const monthStart = new Date(current.getFullYear(), current.getMonth(), 1);
     const monthEnd = new Date(current.getFullYear(), current.getMonth() + 1, 0);
     const startWeek = Math.floor((monthStart.getTime() - start.getTime()) / (7 * 24 * 60 * 60 * 1000));
     const endWeek = Math.floor((monthEnd.getTime() - start.getTime()) / (7 * 24 * 60 * 60 * 1000));
     const weeks = Math.max(1, endWeek - startWeek + 1);
-    
+
     months.push({
       name: monthStart.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
       weeks: Math.min(weeks, 4) // Cap at 4 weeks per month for display
     });
-    
+
     current.setMonth(current.getMonth() + 1);
   }
-  
+
   return months;
 }
 
@@ -108,20 +110,20 @@ export function TaskBar({ task, lists, startWeek, duration, onClick }: TaskBarPr
   // Find the list for this task to get its color
   const list = lists.find(l => (l._id || l.id) === task.listId?._id);
   const color = list?.color || '#3b82f6';
-  
+
   // Calculate progress from API fields
-  const progress = task.completed ? 100 : (task.subtasks?.length > 0 
+  const progress = task.completed ? 100 : (task.subtasks?.length > 0
     ? Math.round((task.subtasks.filter(st => st.completed).length / task.subtasks.length) * 100)
     : 0);
-  
+
   // Get dates from API fields
   const endDate = task.dueDate ? new Date(task.dueDate) : (task.createdAt ? new Date(task.createdAt) : new Date());
   const startDate = new Date(endDate);
   startDate.setDate(startDate.getDate() - 7); // Default 7-day duration
-  
+
   // Get assignee name
-  const assigneeName = typeof task.assignee === 'object' && task.assignee !== null 
-    ? task.assignee.name 
+  const assigneeName = typeof task.assignee === 'object' && task.assignee !== null
+    ? task.assignee.name
     : null;
 
   return (
@@ -177,7 +179,7 @@ function getTaskPosition(task: ITodoTask, timelineStart: Date) {
   const endDate = task.dueDate ? new Date(task.dueDate) : (task.createdAt ? new Date(task.createdAt) : new Date());
   const startDate = new Date(endDate);
   startDate.setDate(startDate.getDate() - 7); // Default 7-day duration if no start date
-  
+
   const startWeek = Math.floor((startDate.getTime() - timelineStart.getTime()) / (7 * 24 * 60 * 60 * 1000));
   const duration = Math.max(1, Math.ceil((endDate.getTime() - startDate.getTime()) / (7 * 24 * 60 * 60 * 1000)));
   return { startWeek: Math.max(0, startWeek), duration };
@@ -187,8 +189,8 @@ export function GanttRow({ listName, tasks, lists, timelineStart, totalWeeks, on
   const sortedTasks = [...tasks].sort((a, b) => a.order - b.order);
   // Get assignee from first task (using API field structure)
   const firstTaskAssignee = tasks[0]?.assignee;
-  const assignee = typeof firstTaskAssignee === 'object' && firstTaskAssignee !== null 
-    ? firstTaskAssignee 
+  const assignee = typeof firstTaskAssignee === 'object' && firstTaskAssignee !== null
+    ? firstTaskAssignee
     : null;
 
   return (
@@ -220,19 +222,28 @@ export function GanttRow({ listName, tasks, lists, timelineStart, totalWeeks, on
         </div>
         {sortedTasks.map((task, idx) => {
           const { startWeek, duration } = getTaskPosition(task, timelineStart);
-          const list = lists.find(l => (l._id || l.id) === task.listId);
+
+          // Find the list corresponding to this task (handles populated listId or plain id)
+          const taskListId =
+            (task as any).listId && typeof (task as any).listId === 'object'
+              ? (task as any).listId._id || (task as any).listId.id
+              : (task as any).listId;
+          const listForTask = lists.find(
+            (l) => String(l._id || (l as any).id) === String(taskListId)
+          );
+
           return (
             <div
               key={task._id || task.id}
               className="absolute"
               style={{ top: `${idx * 44}px`, left: 0, right: 0, height: '44px' }}
             >
-              <TaskBar 
-                task={task} 
-                lists={lists} 
-                startWeek={startWeek} 
+              <TaskBar
+                task={task}
+                lists={lists}
+                startWeek={startWeek}
                 duration={duration}
-                onClick={() => onTaskClick && list && onTaskClick(task, list)}
+                onClick={() => onTaskClick && listForTask && onTaskClick(task, listForTask)}
               />
             </div>
           );
@@ -250,7 +261,12 @@ export function GanttChart() {
   const [showTaskModal, setShowTaskModal] = useState(false);
   const [selectedTask, setSelectedTask] = useState<{ task: ITodoTask; listId: string; list: ITodoList } | null>(null);
   const { currentChatbot } = useAppContext();
+  const { user } = useAuth();
 
+  const [newListName, setNewListName] = useState('');
+  const [creatingList, setCreatingList] = useState(false);
+
+  const navigate = useNavigate();
   // Available tags for tasks
   const [availableTags] = useState([
     { id: 1, name: 'Urgent', color: '#ef4444' },
@@ -266,11 +282,19 @@ export function GanttChart() {
   ]);
 
   const loadData = useCallback(async () => {
+    if (!currentChatbot?._id) {
+      setLists([]);
+      setTasks([]);
+      setTeamMembers([]);
+      setLoading(false);
+      return;
+    }
+
     try {
       // Get lists and tasks from API - using API types directly
       const [apiLists, apiTasks] = await Promise.all([
-        todosApi.getLists({ botId: currentChatbot?._id }),
-        todosApi.getTasks(),
+        todosApi.getLists({ botId: currentChatbot._id }),
+        todosApi.getTasks({ botId: currentChatbot._id }),
       ]);
 
       // Extract team members from lists' members (using ITodoMember)
@@ -305,8 +329,20 @@ export function GanttChart() {
         });
       }
 
+      // Scope tasks to current chatbot if botId present on task
+      const filteredTasks = (Array.isArray(apiTasks) ? apiTasks : []).filter((task: ITodoTask) => {
+        const rawBotId = (task as any).botId;
+        const taskBotId =
+          rawBotId && typeof rawBotId === 'object'
+            ? (rawBotId as any)._id || (rawBotId as any).id
+            : rawBotId;
+
+        if (!taskBotId || !currentChatbot._id) return true;
+        return String(taskBotId) === String(currentChatbot._id);
+      });
+
       setLists(apiLists);
-      setTasks(apiTasks);
+      setTasks(filteredTasks);
       setTeamMembers(Array.from(memberMap.values()));
     } catch (error) {
       console.error('Error loading data:', error);
@@ -428,9 +464,9 @@ export function GanttChart() {
 
     const updatedTags = tagExists
       ? currentTags.filter((tag: any) => {
-          if (typeof tag === 'number') return tag !== tagId;
-          return tag.tagId !== tagId;
-        })
+        if (typeof tag === 'number') return tag !== tagId;
+        return tag.tagId !== tagId;
+      })
       : [...currentTags, { tagId: tagInfo.id, name: tagInfo.name, color: tagInfo.color }];
 
     try {
@@ -469,7 +505,19 @@ export function GanttChart() {
     color: member.color || '#3b82f6'
   }));
 
-  // Early return after all hooks (but before computed values that use data)
+  // Early returns after all hooks (but before computed values that use data)
+  if (!currentChatbot?._id) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-white dark:bg-slate-900">
+        <div className="text-center space-y-2">
+          <p className="text-slate-600 dark:text-slate-300 text-sm">
+            Please select an agent to view project timelines.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen bg-white dark:bg-slate-900">
@@ -487,24 +535,33 @@ export function GanttChart() {
   const months = getMonthsInRange(timelineStart, timelineEnd);
   const totalWeeks = months.reduce((sum, month) => sum + month.weeks, 0);
 
-  // Group tasks by listId (using API field names)
-  const listGroups = lists.map((list) => ({
-    list,
-    tasks: tasks.filter((task) => task.listId?._id === (list._id || list.id)),
-  }));
+  // Group tasks by listId (handle both populated object and plain id)
+  const listGroups = lists.map((list) => {
+    const listId = list._id || (list as any).id;
+    return {
+      list,
+      tasks: tasks.filter((task) => {
+        const taskListId =
+          (task as any).listId && typeof (task as any).listId === 'object'
+            ? (task as any).listId._id || (task as any).listId.id
+            : (task as any).listId;
+        return String(taskListId) === String(listId);
+      }),
+    };
+  });
 
   // Calculate stats using API fields
   const completedTasks = tasks.filter((t) => t.completed).length;
   const inProgressTasks = tasks.filter((t) => !t.completed && (t.subtasks?.length > 0 ? t.subtasks.some(st => !st.completed) : true)).length;
   const avgProgress = tasks.length > 0
     ? Math.round(tasks.reduce((sum, t) => {
-        if (t.completed) return sum + 100;
-        if (t.subtasks?.length > 0) {
-          const completedSubtasks = t.subtasks.filter(st => st.completed).length;
-          return sum + Math.round((completedSubtasks / t.subtasks.length) * 100);
-        }
-        return sum;
-      }, 0) / tasks.length)
+      if (t.completed) return sum + 100;
+      if (t.subtasks?.length > 0) {
+        const completedSubtasks = t.subtasks.filter(st => st.completed).length;
+        return sum + Math.round((completedSubtasks / t.subtasks.length) * 100);
+      }
+      return sum;
+    }, 0) / tasks.length)
     : 0;
 
   const handleTaskSuccess = () => {
@@ -512,21 +569,76 @@ export function GanttChart() {
     loadData();
   };
 
+  const handleCreateList = async () => {
+    if (!newListName.trim() || !user || !currentChatbot?._id) return;
+
+    try {
+      setCreatingList(true);
+      const colors = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#ef4444'];
+      const newList = await todosApi.createList({
+        name: newListName.trim(),
+        color: colors[lists.length % colors.length],
+        privacy: 'private',
+        owner: user._id || user.id,
+        order: lists.length,
+        botId: currentChatbot._id,
+      });
+
+      setNewListName('');
+      await loadData();
+    } catch (error) {
+      console.error('Error creating list from GanttChart:', error);
+    } finally {
+      setCreatingList(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-slate-900">
       <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-6 py-5 shadow-sm">
         <div className="flex items-start justify-between mb-5">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Project Management</h1>
+            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Project Timeline</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Timeline overview and task tracking</p>
           </div>
-          <button
-            onClick={() => setShowTaskModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-md hover:shadow-lg"
-          >
-            <Plus className="w-5 h-5" />
-            Add Task
-          </button>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              {/*Back button*/}
+              <button
+                onClick={() => navigate('/home')}
+                className="flex items-center gap-2"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+              {/* <input
+                type="text"
+                placeholder="New list name..."
+                value={newListName}
+                onChange={(e) => setNewListName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    void handleCreateList();
+                  }
+                }}
+                className="px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <button
+                onClick={() => void handleCreateList()}
+                disabled={creatingList || !newListName.trim()}
+                className="flex items-center gap-1 px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-lg text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Plus className="w-4 h-4" />
+                New List
+              </button> */}
+            </div>
+            <button
+              onClick={() => setShowTaskModal(true)}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-md hover:shadow-lg"
+            >
+              <Plus className="w-5 h-5" />
+              Add Task
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-4 gap-4">
@@ -610,28 +722,22 @@ export function GanttChart() {
       </Modal>
 
       {selectedTask && (
-        <Modal
-          isOpen={!!selectedTask}
+        <TaskComponent
+          task={selectedTask.task}
+          listId={selectedTask.listId}
+          availableTags={availableTags}
+          teamMembers={teamMembersFormatted}
+          onUpdateTask={updateTask}
+          onDeleteTask={deleteTask}
+          onToggleSubtask={toggleSubtask}
+          onDeleteSubtask={deleteSubtask}
+          onAddSubtask={addSubtask}
+          onAddMultipleSubtasks={addMultipleSubtasks}
+          onToggleTaskTag={toggleTaskTag}
+          getAssigneeName={getAssigneeName}
+          getTagById={getTagById}
           onClose={() => setSelectedTask(null)}
-          title="Task Details"
-        >
-          <TaskComponent
-            task={selectedTask.task}
-            listId={selectedTask.listId}
-            availableTags={availableTags}
-            teamMembers={teamMembersFormatted}
-            onUpdateTask={updateTask}
-            onDeleteTask={deleteTask}
-            onToggleSubtask={toggleSubtask}
-            onDeleteSubtask={deleteSubtask}
-            onAddSubtask={addSubtask}
-            onAddMultipleSubtasks={addMultipleSubtasks}
-            onToggleTaskTag={toggleTaskTag}
-            getAssigneeName={getAssigneeName}
-            getTagById={getTagById}
-            onClose={() => setSelectedTask(null)}
-          />
-        </Modal>
+        />
       )}
     </div>
   );
