@@ -177,7 +177,7 @@ export const todosApi = {
     return (raw?.data ?? raw) as ITodoList;
   },
 
-  async createList(listData: { name: string; color?: string; privacy?: string; owner?: string; botId?: string; order?: number }): Promise<ITodoList> {
+  async createList(listData: { name: string; color?: string; privacy?: string; owner?: string; botId?: string; appId?: string; order?: number }): Promise<ITodoList> {
     const response = await apiClient.post('/todos/lists', listData);
     return response.data as ITodoList;
   },
@@ -205,7 +205,7 @@ export const todosApi = {
     return (raw?.data ?? raw) as ITodoTask;
   },
 
-  async createTask(taskData: { name: string; listId: string; completed?: boolean; assignee?: { userId: string; name?: string }; dueDate?: string; startDate?: string; description?: string; tags?: Array<{ tagId: number; name: string; color: string }>; subtasks?: Array<{ text: string; completed?: boolean }>; order?: number; createdBy?: string; botId?: string; owner?: string }): Promise<ITodoTask> {
+  async createTask(taskData: { name: string; listId: string; completed?: boolean; assignee?: { userId: string; name?: string }; dueDate?: string; startDate?: string; description?: string; tags?: Array<{ tagId: number; name: string; color: string }>; subtasks?: Array<{ text: string; completed?: boolean }>; order?: number; createdBy?: string; botId?: string; appId?: string; owner?: string }): Promise<ITodoTask> {
     const response = await apiClient.post('/todos/tasks', taskData);
     const raw = response.data as any;
     return (raw?.data ?? raw) as ITodoTask;

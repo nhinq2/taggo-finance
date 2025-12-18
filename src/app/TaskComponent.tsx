@@ -54,7 +54,7 @@ export default function TaskComponent({
   };
 
   const handleDeleteTask = () => {
-    const taskTitle = task.text || 'this task';
+    const taskTitle = task.name || 'this task';
     const confirmed = window.confirm(`Are you sure you want to delete "${taskTitle}"? This action cannot be undone.`);
     
     if (confirmed) {
@@ -92,9 +92,9 @@ export default function TaskComponent({
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Title</label>
               <input
                 type="text"
-                defaultValue={task.text}
+                defaultValue={task.name}
                 onBlur={(e) => {
-                  onUpdateTask(listId, taskId, { text: e.target.value });
+                  onUpdateTask(listId, taskId, { name: e.target.value });
                 }}
                 className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100"
                 placeholder="Task title..."

@@ -318,6 +318,7 @@ export default function TaskManager() {
           owner: user._id || user.id,
           order: lists.length,
           botId: currentChatbot._id,
+          appId: app?._id,
         });
         dispatch({
           type: 'ADD_LIST',
@@ -336,9 +337,16 @@ export default function TaskManager() {
         dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || 'Failed to create list' });
       }
     }
-  }, [newListName, lists.length, user, currentChatbot]);
+  }, [newListName, lists.length, user, currentChatbot, app]);
 
   const deleteList = async (listId: string) => {
+    const list = lists.find(l => (l._id || l.id) === listId);
+    const listName = list?.name || 'this list';
+    
+    if (!window.confirm(`Are you sure you want to delete "${listName}"? This action cannot be undone.`)) {
+      return;
+    }
+
     try {
       await todosApi.deleteList(listId);
       dispatch({ type: 'DELETE_LIST', payload: listId });
@@ -438,6 +446,7 @@ export default function TaskManager() {
           createdBy: user._id || user.id,
           order: list.tasks.length,
           botId: currentChatbot?._id,
+          appId: app?._id,
           owner: user._id || user.id,
         });
 
@@ -771,7 +780,7 @@ export default function TaskManager() {
 
           <div className="flex-1 min-w-0">
             <div className={`${task.completed ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-200'} break-words font-medium`}>
-              {task.text}
+              {task.name}
             </div>
 
             {task.description && (
@@ -1189,10 +1198,13 @@ export default function TaskManager() {
                                     }`}
                                 >
                                   <Lock size={18} className="text-slate-600 dark:text-slate-400" />
-                                  <div className="text-left">
+                                  <div className="text-left flex-1">
                                     <div className="font-medium text-slate-800 dark:text-slate-200">Private</div>
                                     <div className="text-xs text-slate-500 dark:text-slate-400">Only you can see this</div>
                                   </div>
+                                  {list.privacy === 'private' && (
+                                    <Check size={16} className="text-blue-600 dark:text-blue-400" />
+                                  )}
                                 </button>
 
                                 <button
@@ -1201,35 +1213,42 @@ export default function TaskManager() {
                                     }`}
                                 >
                                   <Users size={18} className="text-blue-600 dark:text-blue-400" />
-                                  <div className="text-left">
+                                  <div className="text-left flex-1">
                                     <div className="font-medium text-slate-800 dark:text-slate-200">Shared</div>
                                     <div className="text-xs text-slate-500 dark:text-slate-400">Share with team members</div>
                                   </div>
+                                  {list.privacy === 'shared' && (
+                                    <Check size={16} className="text-blue-600 dark:text-blue-400" />
+                                  )}
                                 </button>
 
                                 {list.privacy === 'shared' && (
                                   <>
-                                    <div className="border-t border-slate-200 my-2"></div>
+                                    <div className="border-t border-slate-200 dark:border-slate-700 my-2"></div>
                                     <div className="px-3 py-2">
-                                      <div className="text-xs font-medium text-slate-600 mb-2">Shared with:</div>
-                                      <div className="space-y-1">
-                                        {teamMembers.map(member => (
-                                          <label key={member.id} className="flex items-center gap-2 cursor-pointer hover:bg-slate-50 p-1 rounded">
-                                            <input
-                                              type="checkbox"
-                                              checked={list.sharedWith?.some((id: string | number) => String(id) === String(member.id))}
-                                              onChange={() => toggleShareWithMember(list._id || list.id, member.id)}
-                                              className="rounded text-blue-600"
-                                            />
-                                            <div
-                                              className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium"
-                                              style={{ backgroundColor: member.color }}
-                                            >
-                                              {member.avatar}
-                                            </div>
-                                            <span className="text-sm text-slate-700">{member.name}</span>
-                                          </label>
-                                        ))}
+                                      <div className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">Shared with:</div>
+                                      <div className="space-y-1 max-h-48 overflow-y-auto">
+                                        {teamMembers.length === 0 ? (
+                                          <div className="text-xs text-slate-500 dark:text-slate-400 py-2">No team members available</div>
+                                        ) : (
+                                          teamMembers.map(member => (
+                                            <label key={member.id} className="flex items-center gap-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 p-1 rounded">
+                                              <input
+                                                type="checkbox"
+                                                checked={list.sharedWith?.some((id: string | number) => String(id) === String(member.id))}
+                                                onChange={() => toggleShareWithMember(list._id || list.id, member.id)}
+                                                className="rounded text-blue-600"
+                                              />
+                                              <div
+                                                className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium flex-shrink-0"
+                                                style={{ backgroundColor: member.color }}
+                                              >
+                                                {member.avatar}
+                                              </div>
+                                              <span className="text-sm text-slate-700 dark:text-slate-300 truncate">{member.name}</span>
+                                            </label>
+                                          ))
+                                        )}
                                       </div>
                                     </div>
                                   </>
