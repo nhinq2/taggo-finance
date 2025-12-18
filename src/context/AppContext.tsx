@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { IUser, IChatbot } from '../types';
+import { IUser, IChatbot, IApp } from '../types';
 import { useAuth } from '../hooks/useAuth';
 import { useChatbot } from '../hooks/useChatbot';
-import { chatbotApi } from '../services/api';
+import { chatbotApi, appApi } from '../services/api';
 
 interface AppContextType {
   // User state
+  app: IApp | null;
   user: IUser | null;
   userLoading: boolean;
   userError: string | null;
@@ -53,6 +54,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   const chatbot = useChatbot(auth.user?.appId);
   const [currentChatbot, setCurrentChatbot] = useState<IChatbot | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
+  const [app, setApp] = useState<IApp | null>(null);
 
   // Persist current chatbot selection in localStorage
   const handleSetCurrentChatbot = (chatbotValue: IChatbot | null) => {
@@ -66,6 +68,25 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
       }
     }
   };
+
+  // Load app by appId when user is available
+  useEffect(() => {
+    const loadApp = async () => {
+      const appId = auth.user?.appId;
+      if (!appId || app) return; // Skip if no appId or app already loaded
+
+      try {
+        const appData = await appApi.getById(appId);
+        setApp(appData);
+      } catch (error: any) {
+        console.error('Failed to load app:', error);
+      }
+    };
+
+    if (auth.user && !auth.loading && auth.user.appId) {
+      loadApp();
+    }
+  }, [auth.user?.appId, auth.loading]);
 
   // Initialize current chatbot when chatbots are loaded
   useEffect(() => {
@@ -91,8 +112,10 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
           }
 
           // Load chatbot by id and set as current
-          const chatbotData = await chatbotApi.getById(targetBotId);
-          handleSetCurrentChatbot(chatbotData);
+          if (targetBotId) {
+            const chatbotData = await chatbotApi.getById(targetBotId);
+            handleSetCurrentChatbot(chatbotData);
+          }
         } catch (error) {
           console.error('Failed to initialize chatbot:', error);
         }
@@ -109,6 +132,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
 
   const contextValue: AppContextType = {
     // User state
+    app: app,
     user: auth.user,
     userLoading: auth.loading,
     userError: auth.error,

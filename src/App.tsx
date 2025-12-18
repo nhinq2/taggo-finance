@@ -1,15 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { Loader2, Settings } from 'lucide-react';
-import TaskManager from './components/TaskManager';
-import { LoginPage } from './components/LoginPage';
-import { ProtectedRoute } from './components/ProtectedRoute';
-
-// import { useDatabase } from './hooks/useDatabase';
+import { Loader2 } from 'lucide-react';
 import { useAppContext } from './context/AppContext';
-// import TaskReports from './components/TaskReports';
-import { GanttChart } from './components/GanttChart';
-import SelectAgent from './components/SelectAgent';
+import { LoginPage } from './base/LoginPage';
+import { ProtectedRoute } from './base/ProtectedRoute';
+import SelectAgent from './base/SelectAgent';
+import TaskManager from './app/TaskManager';
+import { GanttChart } from './app/GanttChart';
 
 // Component to handle SSO authentication
 function SSOHandler({ children }: { children: React.ReactNode }) {

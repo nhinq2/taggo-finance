@@ -54,8 +54,13 @@ export default function TaskComponent({
   };
 
   const handleDeleteTask = () => {
-    onDeleteTask(listId, taskId);
-    onClose();
+    const taskTitle = task.text || 'this task';
+    const confirmed = window.confirm(`Are you sure you want to delete "${taskTitle}"? This action cannot be undone.`);
+    
+    if (confirmed) {
+      onDeleteTask(listId, taskId);
+      onClose();
+    }
   };
 
   return (
@@ -189,10 +194,36 @@ export default function TaskComponent({
               </div>
             </div>
 
-            {/* Assignee and Due Date */}
+            {/* Start Date and Due Date */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="relative">
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Assignee</label>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Start Date</label>
+                <input
+                  type="datetime-local"
+                  defaultValue={formatDateTimeLocal(task.startDate)}
+                  onChange={(e) => {
+                    onUpdateTask(listId, taskId, { startDate: e.target.value });
+                  }}
+                  className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm text-slate-900 dark:text-slate-100"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Due Date</label>
+                <input
+                  type="datetime-local"
+                  defaultValue={formatDateTimeLocal(task.dueDate)}
+                  onChange={(e) => {
+                    onUpdateTask(listId, taskId, { dueDate: e.target.value });
+                  }}
+                  className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm text-slate-900 dark:text-slate-100"
+                />
+              </div>
+            </div>
+
+            {/* Assignee */}
+            <div className="relative">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Assignee</label>
                 <button
                   onClick={() => setShowAssigneeDropdown(showAssigneeDropdown === taskId ? null : taskId)}
                   className="w-full px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm flex items-center gap-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700"
@@ -244,19 +275,6 @@ export default function TaskComponent({
                     ))}
                   </div>
                 )}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Due Date</label>
-                <input
-                  type="datetime-local"
-                  defaultValue={formatDateTimeLocal(task.dueDate)}
-                  onChange={(e) => {
-                    onUpdateTask(listId, taskId, { dueDate: e.target.value });
-                  }}
-                  className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm text-slate-900 dark:text-slate-100"
-                />
-              </div>
             </div>
 
             {/* Tags */}

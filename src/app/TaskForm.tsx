@@ -13,7 +13,7 @@ export function TaskForm({ onSuccess, onCancel }: TaskFormProps) {
   const [lists, setLists] = useState<ITodoList[]>([]);
   const [teamMembers, setTeamMembers] = useState<ITodoMember[]>([]);
   const [formData, setFormData] = useState({
-    text: '',
+    name: '',
     description: '',
     listId: '',
     assigneeId: '',
@@ -85,7 +85,7 @@ export function TaskForm({ onSuccess, onCancel }: TaskFormProps) {
 
       // Use API task format directly
       const taskData = {
-        text: formData.text,
+        name: formData.name,
         listId: formData.listId,
         description: formData.description || undefined,
         dueDate: formData.dueDate || undefined,
@@ -119,8 +119,8 @@ export function TaskForm({ onSuccess, onCancel }: TaskFormProps) {
         <input
           type="text"
           required
-          value={formData.text}
-          onChange={(e) => setFormData({ ...formData, text: e.target.value })}
+          value={formData.name}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
           className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
           placeholder="Enter task name"
         />

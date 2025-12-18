@@ -1,5 +1,5 @@
 import { apiClient } from '../config/api';
-import { IUser, IChatbot, IPost, IContent, IKnowledge, ITodoList, ITodoTask } from '../types';
+import { IUser, IChatbot, IPost, IContent, IKnowledge, ITodoList, ITodoTask, IApp } from '../types';
 import { encryption } from '../utils/encryption';
 
 // Auth API
@@ -109,6 +109,14 @@ export const chatbotApi = {
   },
 };
  
+// App API
+export const appApi = {
+  async getById(id: string): Promise<IApp> {
+    const response = await apiClient.get(`/app/${id}/proxy`);
+    return response.data as IApp;
+  },
+};
+
 // Knowledge API
 export const knowledgeApi = {
   async create(payload: {
@@ -197,13 +205,13 @@ export const todosApi = {
     return (raw?.data ?? raw) as ITodoTask;
   },
 
-  async createTask(taskData: { text: string; listId: string; completed?: boolean; assignee?: { userId: string; name?: string }; dueDate?: string; description?: string; tags?: Array<{ tagId: number; name: string; color: string }>; subtasks?: Array<{ text: string; completed?: boolean }>; order?: number; createdBy?: string; botId?: string; owner?: string }): Promise<ITodoTask> {
+  async createTask(taskData: { name: string; listId: string; completed?: boolean; assignee?: { userId: string; name?: string }; dueDate?: string; startDate?: string; description?: string; tags?: Array<{ tagId: number; name: string; color: string }>; subtasks?: Array<{ text: string; completed?: boolean }>; order?: number; createdBy?: string; botId?: string; owner?: string }): Promise<ITodoTask> {
     const response = await apiClient.post('/todos/tasks', taskData);
     const raw = response.data as any;
     return (raw?.data ?? raw) as ITodoTask;
   },
 
-  async updateTask(id: string, updates: { text?: string; completed?: boolean; assignee?: { userId: string; name?: string }; dueDate?: string; description?: string; tags?: Array<{ tagId: number; name: string; color: string }>; subtasks?: Array<{ id?: string | number; text: string; completed?: boolean }>; order?: number; completedAt?: Date }): Promise<ITodoTask> {
+  async updateTask(id: string, updates: { name?: string; completed?: boolean; assignee?: { userId: string; name?: string }; dueDate?: string; startDate?: string; description?: string; tags?: Array<{ tagId: number; name: string; color: string }>; subtasks?: Array<{ id?: string | number; text: string; completed?: boolean }>; order?: number; completedAt?: Date }): Promise<ITodoTask> {
     const response = await apiClient.patch(`/todos/tasks/${id}`, updates);
     const raw = response.data as any;
     return (raw?.data ?? raw) as ITodoTask;

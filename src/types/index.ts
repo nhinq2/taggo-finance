@@ -309,12 +309,14 @@ export interface ITodoAssignee {
 export interface ITodoTask {
   _id: string;
   id?: string;
-  text: string;
+  name: string;
   completed: boolean;
   listId: string | any;
   assignee?: ITodoAssignee | string | null;
   dueDate?: string;
+  startDate?: string;
   description?: string;
+  priority?: string;
   // Backend stores rich tag objects, frontend often uses numeric ids – keep flexible
   tags: any[];
   subtasks: ITodoSubtask[];

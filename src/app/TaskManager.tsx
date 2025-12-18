@@ -139,7 +139,7 @@ const taskManagerReducer = (state: TaskManagerState, action: TaskManagerAction):
 
 export default function TaskManager() {
   const { user } = useAuth();
-  const { currentChatbot } = useAppContext();
+  const { currentChatbot, app } = useAppContext();
 
   // Use reducer for main state
   const [state, dispatch] = useReducer(taskManagerReducer, {
@@ -170,7 +170,7 @@ export default function TaskManager() {
   useEffect(() => {
     const loadTeamMembers = async () => {
       try {
-        const users = currentChatbot?.users || [];
+        const users = currentChatbot?.users || app?.users || [];
         if (Array.isArray(users)) {
           const formattedMembers = users.map((user: any, index: number) => ({
             id: user.id?._id || String(index),
@@ -397,13 +397,13 @@ export default function TaskManager() {
         .map((id: string | number) => {
           const member = teamMembers.find(m => String(m.id) === String(id));
           if (!member) return null;
-          
+
           // Check if member already exists in list.members to preserve role and addedAt
           const existingMember = list.members?.find((m: any) => {
             const existingId = typeof m.userId === 'string' ? m.userId : m.userId?._id || m.userId?.id;
             return String(existingId) === String(id);
           });
-          
+
           return {
             userId: id,
             name: member.name,
@@ -432,7 +432,7 @@ export default function TaskManager() {
         if (!list) return;
 
         const newTask = await todosApi.createTask({
-          text: text.trim(),
+          name: text.trim(),
           listId: listId,
           completed: false,
           createdBy: user._id || user.id,
@@ -851,13 +851,13 @@ export default function TaskManager() {
   // Get current task for sheet if one is selected
   const currentTaskForSheet = selectedTask
     ? (() => {
-        const selectedListId =
-          (selectedTask.listId as any)?._id || (selectedTask.listId as any)?.id || selectedTask.listId;
-        const list = lists.find(l => (l._id || l.id) === selectedListId);
-        return list?.tasks?.find(
-          (t: any) => (t._id || t.id) === (selectedTask.task._id || selectedTask.task.id),
-        );
-      })()
+      const selectedListId =
+        (selectedTask.listId as any)?._id || (selectedTask.listId as any)?.id || selectedTask.listId;
+      const list = lists.find(l => (l._id || l.id) === selectedListId);
+      return list?.tasks?.find(
+        (t: any) => (t._id || t.id) === (selectedTask.task._id || selectedTask.task.id),
+      );
+    })()
     : null;
 
   return (
@@ -892,11 +892,10 @@ export default function TaskManager() {
                   <button
                     key={filter.value}
                     onClick={() => setStatusFilter(filter.value)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
-                      statusFilter === filter.value
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${statusFilter === filter.value
                         ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-medium'
                         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
-                    }`}
+                      }`}
                   >
                     <span>{filter.label}</span>
                   </button>
@@ -918,21 +917,20 @@ export default function TaskManager() {
                     <button
                       key={filter.value}
                       onClick={() => setOwnerFilter(filter.value)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
-                        ownerFilter === filter.value
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${ownerFilter === filter.value
                           ? 'bg-violet-50 text-violet-600 font-medium dark:bg-violet-900/30 dark:text-violet-400'
                           : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                      }`}
+                        }`}
                     >
                       <span>{filter.label}</span>
                     </button>
                   ))}
-                  <div className="space-y-1 border-t border-slate-200 my-3"/>
+                  <div className="space-y-1 border-t border-slate-200 my-3" />
                   <button
                     onClick={() => setUserFilterId('all')}
                     className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs transition-colors ${userFilterId === 'all'
-                        ? 'bg-violet-50 text-violet-600 font-medium dark:bg-violet-900/30 dark:text-violet-400'
-                        : 'text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      ? 'bg-violet-50 text-violet-600 font-medium dark:bg-violet-900/30 dark:text-violet-400'
+                      : 'text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
                       }`}
                   >
                     <span>All users</span>
@@ -942,8 +940,8 @@ export default function TaskManager() {
                       key={member.id}
                       onClick={() => setUserFilterId(String(member.id))}
                       className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition-colors ${userFilterId === String(member.id)
-                          ? 'bg-violet-50 text-violet-600 font-medium dark:bg-violet-900/30 dark:text-violet-400'
-                          : 'text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
+                        ? 'bg-violet-50 text-violet-600 font-medium dark:bg-violet-900/30 dark:text-violet-400'
+                        : 'text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
                         }`}
                     >
                       <div
@@ -975,11 +973,10 @@ export default function TaskManager() {
                   <button
                     key={filter.value}
                     onClick={() => setDueFilter(filter.value)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
-                      dueFilter === filter.value
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${dueFilter === filter.value
                         ? `${filter.activeClass} font-medium`
                         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                    }`}
+                      }`}
                   >
                     <span>{filter.label}</span>
                   </button>
@@ -1003,8 +1000,8 @@ export default function TaskManager() {
                 <button
                   onClick={() => setViewMode('list')}
                   className={`p-2 rounded transition-colors ${viewMode === 'list'
-                      ? 'bg-blue-100 text-blue-600 '
-                      : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-blue-100 text-blue-600 '
+                    : 'text-slate-600 hover:bg-slate-100'
                     }`}
                   title="List View"
                 >
@@ -1013,8 +1010,8 @@ export default function TaskManager() {
                 <button
                   onClick={() => navigate('/gantt')}
                   className={`p-2 rounded transition-colors ${viewMode === 'kanban'
-                      ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'
+                    ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
+                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'
                     }`}
                   title="Gantt Chart View"
                 >

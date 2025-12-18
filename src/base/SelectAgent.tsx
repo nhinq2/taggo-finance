@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Loader2, Bot, ChevronDown, Check } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { IChatbot } from '../types';
+import { useNavigate } from 'react-router-dom';
 
 const SelectAgent: React.FC = () => {
   const {
@@ -14,6 +15,7 @@ const SelectAgent: React.FC = () => {
 
   const [switching, setSwitching] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const navigate = useNavigate();
 
   const selectedBot = currentChatbot;
 
@@ -36,6 +38,7 @@ const SelectAgent: React.FC = () => {
       // Load full chatbot data by id, then set as current
       const chatbot: IChatbot = await getChatbotById(selectedId);
       setCurrentChatbot(chatbot);
+      navigate(-1);
     } catch (error) {
       console.error('Failed to switch chatbot:', error);
     } finally {

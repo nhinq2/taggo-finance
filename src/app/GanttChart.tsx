@@ -3,7 +3,7 @@ import { todosApi } from '../services/api';
 import { ITodoList, ITodoTask, ITodoMember } from '../types';
 import { useAppContext } from '../context/AppContext';
 import { useAuth } from '../hooks/useAuth';
-import { Modal } from './Modal';
+import { Modal } from '../base/Modal';
 import { TaskForm } from './TaskForm';
 import TaskComponent from './TaskComponent';
 import { Loader2, Plus, CheckCircle2, Clock, ArrowLeft, Menu } from 'lucide-react';
@@ -118,8 +118,10 @@ export function TaskBar({ task, lists, startWeek, duration, onClick }: TaskBarPr
 
   // Get dates from API fields
   const endDate = task.dueDate ? new Date(task.dueDate) : (task.createdAt ? new Date(task.createdAt) : new Date());
-  const startDate = new Date(endDate);
-  startDate.setDate(startDate.getDate() - 7); // Default 7-day duration
+  const startDate = task.startDate ? new Date(task.startDate) : new Date(endDate);
+  if (!task.startDate) {
+    startDate.setDate(startDate.getDate() - 7); // Default 7-day duration if no start date
+  }
 
   // Get assignee name
   const assigneeName = typeof task.assignee === 'object' && task.assignee !== null
@@ -145,10 +147,10 @@ export function TaskBar({ task, lists, startWeek, duration, onClick }: TaskBarPr
           }}
         />
         <span className="relative text-sm font-medium text-white truncate z-10">
-          {task.text}
+          {task.name}
         </span>
         <div className="absolute -top-12 left-1/2 -translate-x-1/2 bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-lg shadow-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
-          <div className="text-xs font-semibold text-slate-900 dark:text-white">{task.text}</div>
+          <div className="text-xs font-semibold text-slate-900 dark:text-white">{task.name}</div>
           <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">
             {startDate.toLocaleDateString()} - {endDate.toLocaleDateString()}
           </div>
@@ -177,8 +179,10 @@ interface GanttRowProps {
 function getTaskPosition(task: ITodoTask, timelineStart: Date) {
   // Use dueDate for end, or calculate from createdAt if no dueDate
   const endDate = task.dueDate ? new Date(task.dueDate) : (task.createdAt ? new Date(task.createdAt) : new Date());
-  const startDate = new Date(endDate);
-  startDate.setDate(startDate.getDate() - 7); // Default 7-day duration if no start date
+  const startDate = task.startDate ? new Date(task.startDate) : new Date(endDate);
+  if (!task.startDate) {
+    startDate.setDate(startDate.getDate() - 7); // Default 7-day duration if no start date
+  }
 
   const startWeek = Math.floor((startDate.getTime() - timelineStart.getTime()) / (7 * 24 * 60 * 60 * 1000));
   const duration = Math.max(1, Math.ceil((endDate.getTime() - startDate.getTime()) / (7 * 24 * 60 * 60 * 1000)));
@@ -200,7 +204,7 @@ export function GanttRow({ listName, tasks, lists, timelineStart, totalWeeks, on
         <div className="space-y-1">
           {sortedTasks.map((task) => (
             <div key={task._id || task.id} className="text-sm text-slate-600 dark:text-slate-400">
-              {task.text}
+              {task.name}
             </div>
           ))}
         </div>
