@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { todosApi } from '../services/api';
 import { useAppContext } from '../context/AppContext';
 import { useAuth } from '../hooks/useAuth';
+import { useTranslation } from '../context/i18nContext';
 import { ITodoList, ITodoMember, ITodoAssignee } from '../types';
 
 interface TaskFormProps {
@@ -24,6 +25,7 @@ export function TaskForm({ onSuccess, onCancel }: TaskFormProps) {
   const [loading, setLoading] = useState(false);
   const { currentChatbot } = useAppContext();
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const loadOptions = useCallback(async () => {
     try {
@@ -104,7 +106,7 @@ export function TaskForm({ onSuccess, onCancel }: TaskFormProps) {
       onSuccess();
     } catch (error) {
       console.error('Error creating task:', error);
-      alert('Failed to create task');
+      alert(t('taskForm.failedToCreateTask'));
     } finally {
       setLoading(false);
     }
@@ -128,7 +130,7 @@ export function TaskForm({ onSuccess, onCancel }: TaskFormProps) {
 
       <div>
         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-          Task List (Project)
+          {t('taskForm.taskList')}
         </label>
         <select
           required
@@ -136,7 +138,7 @@ export function TaskForm({ onSuccess, onCancel }: TaskFormProps) {
           onChange={(e) => setFormData({ ...formData, listId: e.target.value })}
           className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
-          <option value="">Select a task list</option>
+          <option value="">{t('taskForm.selectTaskList')}</option>
           {lists.map((list) => (
             <option key={list._id || list.id} value={list._id || list.id}>
               {list.name}
@@ -165,7 +167,7 @@ export function TaskForm({ onSuccess, onCancel }: TaskFormProps) {
 
       <div>
         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-          Due Date
+          {t('taskForm.dueDate')}
         </label>
         <input
           type="date"
@@ -193,14 +195,14 @@ export function TaskForm({ onSuccess, onCancel }: TaskFormProps) {
           onClick={onCancel}
           className="flex-1 px-4 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-900 dark:text-slate-100 rounded-lg transition-colors"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
         <button
           type="submit"
           disabled={loading}
           className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {loading ? 'Creating...' : 'Create Task'}
+          {loading ? t('taskForm.creating') : t('taskForm.createTask')}
         </button>
       </div>
     </form>

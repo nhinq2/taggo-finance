@@ -4,7 +4,7 @@ import translations from "../services/translations";
 interface I18nContextType {
   language: string;
   setLanguage: (language: string) => void;
-  t: (key: string) => any;
+  t: (key: string, params?: Record<string, string | number>) => any;
 }
 
 type Props = {
@@ -18,10 +18,31 @@ export const I18nProvider: React.FC<Props> = ({ children }) => {
     localStorage.getItem("language") || "vi"
   );
 
-  const t = (key: string) => translations[language]?.[key] || key;
+  const handleSetLanguage = (lang: string) => {
+    setLanguage(lang);
+    localStorage.setItem("language", lang);
+  };
+
+  const t = (key: string, params?: Record<string, string | number>) => {
+    const keys = key.split('.');
+    let value: any = translations[language];
+    for (const k of keys) {
+      value = value?.[k];
+    }
+    if (typeof value !== 'string') {
+      return value || key;
+    }
+    // Replace placeholders like {name} with actual values
+    if (params) {
+      return value.replace(/\{(\w+)\}/g, (match: string, paramKey: string) => {
+        return params[paramKey]?.toString() || match;
+      });
+    }
+    return value || key;
+  };
 
   return (
-    <I18nContext.Provider value={{ language, setLanguage, t }}>
+    <I18nContext.Provider value={{ language, setLanguage: handleSetLanguage, t }}>
       {children}
     </I18nContext.Provider>
   );

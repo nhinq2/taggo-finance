@@ -3,6 +3,7 @@ import { todosApi } from '../services/api';
 import { ITodoList, ITodoTask, ITodoMember } from '../types';
 import { useAppContext } from '../context/AppContext';
 import { useAuth } from '../hooks/useAuth';
+import { useTranslation } from '../context/i18nContext';
 import { Modal } from '../base/Modal';
 import { TaskForm } from './TaskForm';
 import TaskComponent from './TaskComponent';
@@ -38,9 +39,10 @@ interface LegendProps {
 }
 
 export function Legend({ teamMembers }: LegendProps) {
+  const { t } = useTranslation();
   return (
     <div className="bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 px-6 py-4">
-      <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">Team Members</h3>
+      <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">{t('gantt.teamMembers')}</h3>
       <div className="flex flex-wrap gap-4">
         {teamMembers.map((member) => (
           <div key={member.userId} className="flex items-center gap-2">
@@ -107,6 +109,7 @@ interface TaskBarProps {
 }
 
 export function TaskBar({ task, lists, startWeek, duration, onClick }: TaskBarProps) {
+  const { t } = useTranslation();
   // Find the list for this task to get its color
   const list = lists.find(l => (l._id || l.id) === task.listId?._id);
   const color = list?.color || '#3b82f6';
@@ -154,9 +157,9 @@ export function TaskBar({ task, lists, startWeek, duration, onClick }: TaskBarPr
           <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">
             {startDate.toLocaleDateString()} - {endDate.toLocaleDateString()}
           </div>
-          <div className="text-xs text-slate-600 dark:text-slate-300">Progress: {progress}%</div>
+          <div className="text-xs text-slate-600 dark:text-slate-300">{t('gantt.progress')} {progress}%</div>
           {assigneeName && (
-            <div className="text-xs text-slate-600 dark:text-slate-300">Assignee: {assigneeName}</div>
+            <div className="text-xs text-slate-600 dark:text-slate-300">{t('gantt.assignee')} {assigneeName}</div>
           )}
         </div>
       </div>
@@ -266,6 +269,7 @@ export function GanttChart() {
   const [selectedTask, setSelectedTask] = useState<{ task: ITodoTask; listId: string; list: ITodoList } | null>(null);
   const { currentChatbot } = useAppContext();
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const [newListName, setNewListName] = useState('');
   const [creatingList, setCreatingList] = useState(false);
@@ -515,7 +519,7 @@ export function GanttChart() {
       <div className="flex items-center justify-center h-screen bg-white dark:bg-slate-900">
         <div className="text-center space-y-2">
           <p className="text-slate-600 dark:text-slate-300 text-sm">
-            Please select an agent to view project timelines.
+            {t('gantt.selectAgent')}
           </p>
         </div>
       </div>
@@ -602,8 +606,8 @@ export function GanttChart() {
       <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-6 py-5 shadow-sm">
         <div className="flex items-start justify-between mb-5">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Project Timeline</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Timeline overview and task tracking</p>
+            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">{t('gantt.title')}</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{t('gantt.subtitle')}</p>
           </div>
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
@@ -640,7 +644,7 @@ export function GanttChart() {
               className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-md hover:shadow-lg"
             >
               <Plus className="w-5 h-5" />
-              Add Task
+              {t('gantt.addTask')}
             </button>
           </div>
         </div>
@@ -649,7 +653,7 @@ export function GanttChart() {
           <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-slate-200 dark:border-slate-700 shadow-sm">
             <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-sm mb-1">
               <Clock className="w-4 h-4" />
-              Total Tasks
+              {t('gantt.totalTasks')}
             </div>
             <div className="text-2xl font-bold text-slate-800 dark:text-slate-100">{tasks.length}</div>
           </div>
@@ -657,7 +661,7 @@ export function GanttChart() {
           <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-slate-200 dark:border-slate-700 shadow-sm">
             <div className="flex items-center gap-2 text-green-600 dark:text-green-400 text-sm mb-1">
               <CheckCircle2 className="w-4 h-4" />
-              Completed
+              {t('gantt.completed')}
             </div>
             <div className="text-2xl font-bold text-green-600 dark:text-green-400">{completedTasks}</div>
           </div>
@@ -665,13 +669,13 @@ export function GanttChart() {
           <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-slate-200 dark:border-slate-700 shadow-sm">
             <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 text-sm mb-1">
               <Clock className="w-4 h-4" />
-              In Progress
+              {t('gantt.inProgress')}
             </div>
             <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{inProgressTasks}</div>
           </div>
 
           <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-slate-200 dark:border-slate-700 shadow-sm">
-            <div className="text-slate-500 dark:text-slate-400 text-sm mb-1">Avg Progress</div>
+            <div className="text-slate-500 dark:text-slate-400 text-sm mb-1">{t('gantt.avgProgress')}</div>
             <div className="flex items-baseline gap-2">
               <div className="text-2xl font-bold text-slate-800 dark:text-slate-100">{avgProgress}%</div>
               <div className="flex-1 h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
@@ -689,7 +693,7 @@ export function GanttChart() {
         <div className="min-w-max">
           <div className="flex sticky top-0 z-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 shadow-sm">
             <div className="w-64 flex-shrink-0 p-4 border-r border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-              <div className="font-bold text-slate-700 dark:text-slate-100 text-lg">TASK LIST</div>
+              <div className="font-bold text-slate-700 dark:text-slate-100 text-lg">{t('gantt.taskList')}</div>
             </div>
             <GanttTimeline startDate={timelineStart} endDate={timelineEnd} />
           </div>
@@ -717,7 +721,7 @@ export function GanttChart() {
       <Modal
         isOpen={showTaskModal}
         onClose={() => setShowTaskModal(false)}
-        title="Add New Task"
+        title={t('gantt.addNewTask')}
       >
         <TaskForm
           onSuccess={handleTaskSuccess}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X, Check, Circle, Plus, ChevronDown } from 'lucide-react';
+import { useTranslation } from '../context/i18nContext';
 
 interface TaskComponentProps {
   task: any;
@@ -34,6 +35,7 @@ export default function TaskComponent({
   teamMembers,
   availableTags,
 }: TaskComponentProps) {
+  const { t } = useTranslation();
   const [showAssigneeDropdown, setShowAssigneeDropdown] = useState<string | null>(null);
   const [showTagsDropdown, setShowTagsDropdown] = useState<string | null>(null);
   const [newSubtaskText, setNewSubtaskText] = useState('');
@@ -76,7 +78,7 @@ export default function TaskComponent({
         <div className="p-6">
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Task Details</h2>
+            <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">{t('taskComponent.title')}</h2>
             <button
               onClick={onClose}
               className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
@@ -89,7 +91,7 @@ export default function TaskComponent({
           <div className="space-y-6">
             {/* Title */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Title</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{t('taskComponent.taskTitle')}</label>
               <input
                 type="text"
                 defaultValue={task.name}
@@ -97,7 +99,7 @@ export default function TaskComponent({
                   onUpdateTask(listId, taskId, { name: e.target.value });
                 }}
                 className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100"
-                placeholder="Task title..."
+                placeholder={t('taskComponent.taskTitlePlaceholder')}
               />
             </div>
 
@@ -117,7 +119,7 @@ export default function TaskComponent({
 
             {/* Subtasks */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Subtasks</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{t('taskComponent.subtasks')}</label>
               <div className="space-y-2 mb-3">
                 {task.subtasks?.map((subtask: any) => (
                   <div key={subtask.id || subtask._id} className="flex items-center gap-2 group/subtask">
@@ -197,7 +199,7 @@ export default function TaskComponent({
             {/* Start Date and Due Date */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Start Date</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{t('taskComponent.startDate')}</label>
                 <input
                   type="datetime-local"
                   defaultValue={formatDateTimeLocal(task.startDate)}
@@ -223,7 +225,7 @@ export default function TaskComponent({
 
             {/* Assignee */}
             <div className="relative">
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Assignee</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{t('taskComponent.assignee')}</label>
                 <button
                   onClick={() => setShowAssigneeDropdown(showAssigneeDropdown === taskId ? null : taskId)}
                   className="w-full px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm flex items-center gap-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700"
@@ -253,7 +255,7 @@ export default function TaskComponent({
                       }}
                       className="w-full px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-700 text-sm text-slate-500 dark:text-slate-400"
                     >
-                      Unassigned
+                      {t('common.unassigned')}
                     </button>
                     {teamMembers.map(member => (
                       <button
@@ -279,7 +281,7 @@ export default function TaskComponent({
 
             {/* Tags */}
             <div className="relative">
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Tags</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{t('taskComponent.tags')}</label>
               <button
                 onClick={() => setShowTagsDropdown(showTagsDropdown === taskId ? null : taskId)}
                 className="w-full px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm flex items-center gap-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 min-h-[44px]"
@@ -347,13 +349,13 @@ export default function TaskComponent({
                 onClick={handleDeleteTask}
                 className="px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors text-sm font-medium"
               >
-                Delete Task
+                {t('taskComponent.deleteTask')}
               </button>
               <button
                 onClick={onClose}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
               >
-                Done
+                {t('common.done')}
               </button>
             </div>
           </div>

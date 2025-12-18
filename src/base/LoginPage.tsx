@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Bot, Mail, Github, Chrome, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import { useTranslation } from '../context/i18nContext';
 
 export const LoginPage: React.FC = () => {
   const { login, register, userLoading, userError } = useAppContext();
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -23,28 +25,28 @@ export const LoginPage: React.FC = () => {
 
   const validateForm = () => {
     if (!formData.email || !formData.password) {
-      setLocalError('Email and password are required');
+      setLocalError(t('login.emailRequired'));
       return false;
     }
 
     if (isSignUp) {
       if (!formData.name) {
-        setLocalError('Name is required');
+        setLocalError(t('login.nameRequired'));
         return false;
       }
       if (formData.password !== formData.confirmPassword) {
-        setLocalError('Passwords do not match');
+        setLocalError(t('login.passwordsDontMatch'));
         return false;
       }
       if (formData.password.length < 6) {
-        setLocalError('Password must be at least 6 characters');
+        setLocalError(t('login.passwordTooShort'));
         return false;
       }
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
-      setLocalError('Please enter a valid email address');
+      setLocalError(t('login.invalidEmail'));
       return false;
     }
 
@@ -89,7 +91,7 @@ export const LoginPage: React.FC = () => {
       await login({ provider });
     } catch (error) {
       console.error('OAuth login failed:', error);
-      setLocalError('OAuth login failed. Please try again.');
+      setLocalError(t('login.oauthFailed'));
     }
   };
 
@@ -99,13 +101,13 @@ export const LoginPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Tasks</h1>
-          <p className="text-gray-600">Create, enhance, and schedule your social content with AI</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('login.appTitle')}</h1>
+          <p className="text-gray-600">{t('login.appSubtitle')}</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
           <h2 className="text-xl font-semibold text-gray-900 mb-6 text-center">
-            {isSignUp ? 'Create your account' : 'Sign in to your account'}
+            {isSignUp ? t('login.signUpTitle') : t('login.signInTitle')}
           </h2>
 
           {displayError && (
@@ -137,7 +139,7 @@ export const LoginPage: React.FC = () => {
 
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                Email Address
+                {t('login.emailAddress')}
               </label>
               <input
                 type="email"
@@ -145,7 +147,7 @@ export const LoginPage: React.FC = () => {
                 name="email"
                 value={formData.email}
                 onChange={handleInputChange}
-                placeholder="Enter your email"
+                placeholder={t('login.emailPlaceholder')}
                 className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                 disabled={userLoading}
                 required
@@ -154,7 +156,7 @@ export const LoginPage: React.FC = () => {
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                Password
+                {t('login.password')}
               </label>
               <div className="relative">
                 <input
@@ -163,7 +165,7 @@ export const LoginPage: React.FC = () => {
                   name="password"
                   value={formData.password}
                   onChange={handleInputChange}
-                  placeholder="Enter your password"
+                  placeholder={t('login.passwordPlaceholder')}
                   className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                   disabled={userLoading}
                   required
@@ -208,7 +210,7 @@ export const LoginPage: React.FC = () => {
               ) : (
                 <Mail className="w-5 h-5" />
               )}
-              <span>{isSignUp ? 'Create Account' : 'Sign In'}</span>
+              <span>{isSignUp ? t('login.createAccount') : t('login.signIn')}</span>
             </button>
           </form>
 
@@ -218,7 +220,7 @@ export const LoginPage: React.FC = () => {
               <div className="w-full border-t border-gray-300" />
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">Or continue with</span>
+              <span className="px-2 bg-white text-gray-500">{t('login.orContinueWith')}</span>
             </div>
           </div>
 
@@ -268,14 +270,14 @@ export const LoginPage: React.FC = () => {
               <div className="inline-flex items-center space-x-2 text-blue-600">
                 <Loader2 className="w-4 h-4 animate-spin" />
                 <span className="text-sm">
-                  {isSignUp ? 'Creating your account...' : 'Signing you in...'}
+                  {isSignUp ? t('login.creatingAccount') : t('login.signingIn')}
                 </span>
               </div>
             </div>
           )}
 
           <div className="mt-8 text-center text-sm text-gray-500">
-            By {isSignUp ? 'creating an account' : 'signing in'}, you agree to our Terms of Service and Privacy Policy
+            {t('login.termsAgreement', { action: isSignUp ? t('login.creatingAccountAction') : t('login.signingInAction') })}
           </div>
         </div>
       </div>

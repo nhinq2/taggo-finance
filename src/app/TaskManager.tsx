@@ -3,6 +3,7 @@ import { Plus, Trash2, Check, Circle, ChevronDown, ChevronRight, Edit2, Calendar
 import { todosApi, userApi } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { useAppContext } from '../context/AppContext';
+import { useTranslation } from '../context/i18nContext';
 import TaskComponent from './TaskComponent';
 import { ITodoList, ITodoTask } from '../types';
 import { useNavigate } from 'react-router-dom';
@@ -140,6 +141,7 @@ const taskManagerReducer = (state: TaskManagerState, action: TaskManagerAction):
 export default function TaskManager() {
   const { user } = useAuth();
   const { currentChatbot, app } = useAppContext();
+  const { t } = useTranslation();
 
   // Use reducer for main state
   const [state, dispatch] = useReducer(taskManagerReducer, {
@@ -343,7 +345,7 @@ export default function TaskManager() {
     const list = lists.find(l => (l._id || l.id) === listId);
     const listName = list?.name || 'this list';
     
-    if (!window.confirm(`Are you sure you want to delete "${listName}"? This action cannot be undone.`)) {
+    if (!window.confirm(t('taskManager.deleteListConfirm', { name: listName }))) {
       return;
     }
 
@@ -352,7 +354,7 @@ export default function TaskManager() {
       dispatch({ type: 'DELETE_LIST', payload: listId });
     } catch (err: any) {
       console.error('Error deleting list:', err);
-      dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || 'Failed to delete list' });
+      dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || t('taskManager.failedToDeleteList') });
     }
   };
 
@@ -428,7 +430,7 @@ export default function TaskManager() {
       dispatch({ type: 'UPDATE_LIST', payload: { listId, updates: { sharedWith, members } } });
     } catch (err: any) {
       console.error('Error updating list members:', err);
-      dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || 'Failed to update list members' });
+      dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || t('taskManager.failedToUpdateListMembers') });
     }
   }, [lists, teamMembers]);
 
@@ -496,7 +498,7 @@ export default function TaskManager() {
       dispatch({ type: 'DELETE_TASK', payload: { listId, taskId } });
     } catch (err: any) {
       console.error('Error deleting task:', err);
-      dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || 'Failed to delete task' });
+      dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || t('taskManager.failedToDeleteTask') });
     }
   };
 
@@ -517,7 +519,7 @@ export default function TaskManager() {
         dispatch({ type: 'UPDATE_LIST', payload: { listId, updates: { name: newName } } });
       } catch (err: any) {
         console.error('Error updating list name:', err);
-        dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || 'Failed to update list name' });
+        dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || t('taskManager.failedToUpdateListName') });
       }
     }
     setEditingList(null);
@@ -547,8 +549,8 @@ export default function TaskManager() {
 
     date.setHours(0, 0, 0, 0);
 
-    if (date.getTime() === today.getTime()) return 'Today';
-    if (date.getTime() === tomorrow.getTime()) return 'Tomorrow';
+    if (date.getTime() === today.getTime()) return t('common.today');
+    if (date.getTime() === tomorrow.getTime()) return t('common.tomorrow');
 
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
@@ -597,7 +599,7 @@ export default function TaskManager() {
       dispatch({ type: 'UPDATE_TASK', payload: { listId, taskId, updates: { tags: updatedTags } } });
     } catch (err: any) {
       console.error('Error updating task tags:', err);
-      dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || 'Failed to update task tags' });
+      dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || t('taskManager.failedToUpdateTaskTags') });
     }
   }, [lists, availableTags]);
 
@@ -680,7 +682,7 @@ export default function TaskManager() {
       });
     } catch (err: any) {
       console.error('Error adding subtasks:', err);
-      dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || 'Failed to add subtasks' });
+      dispatch({ type: 'SET_ERROR', payload: err.response?.data?.error || err.message || t('taskManager.failedToAddSubtasks') });
     }
   }, [lists]);
 
@@ -884,7 +886,7 @@ export default function TaskManager() {
               className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
             >
               <Plus size={12} />
-              <span>New List</span>
+              <span>{t('taskManager.newList')}</span>
             </button>
           </div>
           <div className="p-3 space-y-4 flex-1 overflow-auto">
@@ -894,9 +896,9 @@ export default function TaskManager() {
               </div>
               <div className="space-y-1">
                 {[
-                  { value: 'all' as const, label: 'All tasks' },
-                  { value: 'ongoing' as const, label: 'Ongoing' },
-                  { value: 'completed' as const, label: 'Completed' },
+                  { value: 'all' as const, label: t('taskManager.status.all') },
+                  { value: 'ongoing' as const, label: t('taskManager.status.ongoing') },
+                  { value: 'completed' as const, label: t('taskManager.status.completed') },
                 ].map((filter) => (
                   <button
                     key={filter.value}
@@ -914,14 +916,14 @@ export default function TaskManager() {
 
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-                Ownership
+                {t('taskManager.ownership.title')}
               </div>
               <div className="space-y-2">
                 <div className="space-y-1">
                   {[
-                    { value: 'all' as const, label: 'All' },
-                    { value: 'created' as const, label: 'Created by me' },
-                    { value: 'assigned' as const, label: 'Assigned to me' },
+                    { value: 'all' as const, label: t('taskManager.ownership.all') },
+                    { value: 'created' as const, label: t('taskManager.ownership.createdByMe') },
+                    { value: 'assigned' as const, label: t('taskManager.ownership.assignedToMe') },
                   ].map((filter) => (
                     <button
                       key={filter.value}
@@ -968,16 +970,16 @@ export default function TaskManager() {
 
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-                Due date
+                {t('taskManager.dueDate.title')}
               </div>
               <div className="space-y-1">
                 {[
-                  { value: 'all' as const, label: 'All', activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
-                  { value: 'overdue' as const, label: 'Overdue', activeClass: 'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400' },
-                  { value: 'today' as const, label: 'Due today', activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
-                  { value: 'this_week' as const, label: 'Due this week', activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
-                  { value: 'this_month' as const, label: 'Due this month', activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
-                  { value: 'no_due' as const, label: 'No due date', activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
+                  { value: 'all' as const, label: t('taskManager.dueDate.all'), activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
+                  { value: 'overdue' as const, label: t('taskManager.dueDate.overdue'), activeClass: 'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400' },
+                  { value: 'today' as const, label: t('taskManager.dueDate.dueToday'), activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
+                  { value: 'this_week' as const, label: t('taskManager.dueDate.dueThisWeek'), activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
+                  { value: 'this_month' as const, label: t('taskManager.dueDate.dueThisMonth'), activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
+                  { value: 'no_due' as const, label: t('taskManager.dueDate.noDueDate'), activeClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
                 ].map((filter) => (
                   <button
                     key={filter.value}
@@ -1000,8 +1002,8 @@ export default function TaskManager() {
         <div className="flex-1">
           <div className="mb-8 flex items-start justify-between">
             <div>
-              <h1 className="text-4xl font-bold text-slate-800 mb-2">Tasks</h1>
-              <p className="text-slate-600">Organize your work and life</p>
+              <h1 className="text-4xl font-bold text-slate-800 mb-2">{t('taskManager.title')}</h1>
+              <p className="text-slate-600">{t('taskManager.subtitle')}</p>
             </div>
 
             <div className="flex items-center gap-3">
@@ -1199,8 +1201,8 @@ export default function TaskManager() {
                                 >
                                   <Lock size={18} className="text-slate-600 dark:text-slate-400" />
                                   <div className="text-left flex-1">
-                                    <div className="font-medium text-slate-800 dark:text-slate-200">Private</div>
-                                    <div className="text-xs text-slate-500 dark:text-slate-400">Only you can see this</div>
+                                    <div className="font-medium text-slate-800 dark:text-slate-200">{t('taskManager.privacy.private')}</div>
+                                    <div className="text-xs text-slate-500 dark:text-slate-400">{t('taskManager.privacy.privateDesc')}</div>
                                   </div>
                                   {list.privacy === 'private' && (
                                     <Check size={16} className="text-blue-600 dark:text-blue-400" />
@@ -1214,8 +1216,8 @@ export default function TaskManager() {
                                 >
                                   <Users size={18} className="text-blue-600 dark:text-blue-400" />
                                   <div className="text-left flex-1">
-                                    <div className="font-medium text-slate-800 dark:text-slate-200">Shared</div>
-                                    <div className="text-xs text-slate-500 dark:text-slate-400">Share with team members</div>
+                                    <div className="font-medium text-slate-800 dark:text-slate-200">{t('taskManager.privacy.shared')}</div>
+                                    <div className="text-xs text-slate-500 dark:text-slate-400">{t('taskManager.privacy.sharedDesc')}</div>
                                   </div>
                                   {list.privacy === 'shared' && (
                                     <Check size={16} className="text-blue-600 dark:text-blue-400" />
@@ -1286,7 +1288,7 @@ export default function TaskManager() {
                         <div className="mt-3 flex gap-2">
                           <input
                             type="text"
-                            placeholder="Add a task..."
+                            placeholder={t('taskManager.addTask')}
                             value={newTaskText[list._id || list.id] || ''}
                             onChange={(e) =>
                               setNewTaskText({
@@ -1335,7 +1337,7 @@ export default function TaskManager() {
                       onClick={addList}
                       className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                     >
-                      Add
+                      {t('common.add')}
                     </button>
                     <button
                       onClick={() => {
@@ -1344,7 +1346,7 @@ export default function TaskManager() {
                       }}
                       className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
                     >
-                      Cancel
+                      {t('common.cancel')}
                     </button>
                   </div>
                 </div>
@@ -1354,7 +1356,7 @@ export default function TaskManager() {
                   className="w-full p-4 border-2 border-dashed border-slate-300 rounded-lg text-slate-600 hover:border-slate-400 hover:text-slate-700 transition-colors flex items-center justify-center gap-2"
                 >
                   <Plus size={20} />
-                  <span>Add New List</span>
+                  <span>{t('taskManager.addNewList')}</span>
                 </button>
               )}
             </div>
