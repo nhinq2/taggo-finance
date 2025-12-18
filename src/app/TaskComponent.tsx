@@ -105,13 +105,13 @@ export default function TaskComponent({
 
             {/* Description */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Description</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{t('taskComponent.description')}</label>
               <textarea
                 defaultValue={task.description || ''}
                 onBlur={(e) => {
                   onUpdateTask(listId, taskId, { description: e.target.value });
                 }}
-                placeholder="Add a description..."
+                placeholder={t('taskComponent.descriptionPlaceholder')}
                 rows={4}
                 className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm resize-none text-slate-900 dark:text-slate-100"
               />
@@ -154,7 +154,7 @@ export default function TaskComponent({
               <div className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="Add subtask... (or paste comma-separated)"
+                  placeholder={t('taskComponent.addSubtask')}
                   value={newSubtaskText}
                   onChange={(e) => setNewSubtaskText(e.target.value)}
                   onPaste={(e) => {
@@ -241,7 +241,7 @@ export default function TaskComponent({
                       <span className="flex-1 text-left text-slate-900 dark:text-slate-100">{getAssigneeName(task.assignee)?.name}</span>
                     </>
                   ) : (
-                    <span className="flex-1 text-left text-slate-400 dark:text-slate-500">Select assignee...</span>
+                    <span className="flex-1 text-left text-slate-400 dark:text-slate-500">{t('taskComponent.selectAssignee')}</span>
                   )}
                   <ChevronDown size={16} className="text-slate-400 dark:text-slate-500" />
                 </button>
@@ -305,7 +305,7 @@ export default function TaskComponent({
                       ) : null;
                     })
                   ) : (
-                    <span className="text-slate-400 dark:text-slate-500">Add tags...</span>
+                    <span className="text-slate-400 dark:text-slate-500">{t('taskComponent.addTags')}</span>
                   )}
                 </div>
                 <ChevronDown size={16} className="text-slate-400 dark:text-slate-500 flex-shrink-0" />

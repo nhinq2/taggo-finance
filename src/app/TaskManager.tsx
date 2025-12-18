@@ -879,7 +879,7 @@ export default function TaskManager() {
           <div className="p-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Filter size={18} className="text-slate-500 dark:text-slate-400" />
-              <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">Filters</span>
+              <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">{t('taskManager.filters')}</span>
             </div>
             <button
               onClick={() => setShowNewList(true)}
@@ -892,7 +892,7 @@ export default function TaskManager() {
           <div className="p-3 space-y-4 flex-1 overflow-auto">
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500 mb-1">
-                Status
+                {t('taskManager.status.title')}
               </div>
               <div className="space-y-1">
                 {[
@@ -944,7 +944,7 @@ export default function TaskManager() {
                       : 'text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
                       }`}
                   >
-                    <span>All users</span>
+                    <span>{t('taskManager.ownership.allUsers')}</span>
                   </button>
                   {teamMembers.map(member => (
                     <button
@@ -1320,7 +1320,7 @@ export default function TaskManager() {
                   <div className="flex gap-2">
                     <input
                       type="text"
-                      placeholder="List name..."
+                      placeholder={t('taskManager.listName')}
                       value={newListName}
                       autoFocus
                       onChange={(e) => setNewListName(e.target.value)}
