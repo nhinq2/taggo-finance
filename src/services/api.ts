@@ -1,5 +1,6 @@
 import { apiClient } from '../config/api';
-import { IUser, IChatbot, IPost, IContent, IKnowledge, ITodoList, ITodoTask, IApp } from '../types';
+import { IUser, IChatbot, IApp } from '../types';
+import { IInvoice, IReceipt, IExpense, IInvoiceItem } from '../types/finance';
 import { encryption } from '../utils/encryption';
 
 // Auth API
@@ -58,11 +59,6 @@ export const userApi = {
     return response.data;
   },
 
-  async getAnalytics(timeRange: string = '30d') {
-    const response = await apiClient.get(`/user/analytics?range=${timeRange}`);
-    return response.data;
-  },
-
   async getAll() {
     const response = await apiClient.get('/user');
     return response.data;
@@ -117,45 +113,6 @@ export const appApi = {
   },
 };
 
-// Knowledge API
-export const knowledgeApi = {
-  async create(payload: {
-    name: string;
-    uri: string;
-    userId: string;
-    botId: string;
-    page?: string;
-    documentText?: string;
-    type?: string;
-    train?: boolean;
-    size?: string;
-  }) {
-    const response = await apiClient.post('/knowledge', payload);
-    return response.data;
-  },
-  async list(filters: {
-    botId?: string;
-    projectId?: string;
-  }): Promise<IKnowledge[]> {
-    const { botId, projectId } = filters;
-    const response = await apiClient.get(`/knowledge?botId=${botId}&projectId=${projectId}`);
-    return response.data;
-  },
-  async getById(id: string) {
-    const response = await apiClient.get(`/knowledge/${id}`);
-    return response.data;
-  },
-  async update(id: string, payload: Partial<IKnowledge>) {
-    const response = await apiClient.patch(`/knowledge/${id}`, payload);
-    return response.data;
-  },
-  async delete(id: string) {
-    const response = await apiClient.delete(`/knowledge/${id}`);
-    return response.data;
-  },
-};
- 
-
 export const sendEmail = async (payload: { to: string, subject: string, message: string, from?: string }) => {
   const response = await apiClient.post('/email/gmail/send', payload);
   return response.data;
@@ -163,63 +120,11 @@ export const sendEmail = async (payload: { to: string, subject: string, message:
 
 // Todos API
 export const todosApi = {
-  // Task Lists
-  async getLists(params?: { owner?: string; botId?: string; privacy?: string; page?: number; limit?: number }): Promise<ITodoList[]> {
+  async getLists(params?: { owner?: string; appId?: string; privacy?: string; page?: number; limit?: number }): Promise<any[]> {
     const response = await apiClient.get('/todos/lists', { params });
     const raw = response.data as any;
-    // Support both plain-array and { data: [] } API shapes
-    return (Array.isArray(raw) ? raw : raw?.data ?? []) as ITodoList[];
-  },
-
-  async getListById(id: string): Promise<ITodoList> {
-    const response = await apiClient.get(`/todos/lists/${id}`);
-    const raw = response.data as any;
-    return (raw?.data ?? raw) as ITodoList;
-  },
-
-  async createList(listData: { name: string; color?: string; privacy?: string; owner?: string; botId?: string; appId?: string; order?: number }): Promise<ITodoList> {
-    const response = await apiClient.post('/todos/lists', listData);
-    return response.data as ITodoList;
-  },
-
-  async updateList(id: string, updates: { name?: string; color?: string; collapsed?: boolean; privacy?: string; members?: Array<{ userId: string | number; name: string; email: string; avatar: string; color: string; role?: string; addedAt?: Date | string }>; order?: number }): Promise<ITodoList> {
-    const response = await apiClient.patch(`/todos/lists/${id}`, updates);
-    return response.data as ITodoList;
-  },
-
-  async deleteList(id: string): Promise<{ success: boolean } | any> {
-    const response = await apiClient.delete(`/todos/lists/${id}`);
-    return response.data;
-  },
-
-  // Task Todos
-  async getTasks(params?: { botId?: string; listId?: string; completed?: boolean; createdBy?: string; assignee?: string; page?: number; limit?: number }): Promise<ITodoTask[]> {
-    const response = await apiClient.get('/todos/tasks', { params });
-    const raw = response.data as any;
-    return (Array.isArray(raw) ? raw : raw?.data ?? []) as ITodoTask[];
-  },
-
-  async getTaskById(id: string): Promise<ITodoTask> {
-    const response = await apiClient.get(`/todos/tasks/${id}`);
-    const raw = response.data as any;
-    return (raw?.data ?? raw) as ITodoTask;
-  },
-
-  async createTask(taskData: { name: string; listId: string; completed?: boolean; assignee?: { userId: string; name?: string }; dueDate?: string; startDate?: string; description?: string; tags?: Array<{ tagId: number; name: string; color: string }>; subtasks?: Array<{ text: string; completed?: boolean }>; order?: number; createdBy?: string; botId?: string; appId?: string; owner?: string }): Promise<ITodoTask> {
-    const response = await apiClient.post('/todos/tasks', taskData);
-    const raw = response.data as any;
-    return (raw?.data ?? raw) as ITodoTask;
-  },
-
-  async updateTask(id: string, updates: { name?: string; completed?: boolean; assignee?: { userId: string; name?: string }; dueDate?: string; startDate?: string; description?: string; tags?: Array<{ tagId: number; name: string; color: string }>; subtasks?: Array<{ id?: string | number; text: string; completed?: boolean }>; order?: number; completedAt?: Date }): Promise<ITodoTask> {
-    const response = await apiClient.patch(`/todos/tasks/${id}`, updates);
-    const raw = response.data as any;
-    return (raw?.data ?? raw) as ITodoTask;
-  },
-
-  async deleteTask(id: string): Promise<{ success: boolean } | any> {
-    const response = await apiClient.delete(`/todos/tasks/${id}`);
-    return response.data;
+    // Handle both { data: [] } and direct array responses
+    return (Array.isArray(raw) ? raw : raw?.data ?? []);
   },
 };
 
@@ -260,4 +165,148 @@ export const uploadImage = async (file: File, botId: string) => {
       throw err;
     }
   }
+};
+
+// Finance API
+export const financeApi = {
+  // Invoice API
+  async getInvoices(params?: { appId?: string; projectId?: string; status?: string; page?: number; limit?: number }): Promise<IInvoice[]> {
+    const response = await apiClient.get('/finance/invoices', { params });
+    const raw = response.data as any;
+    return (Array.isArray(raw) ? raw : raw?.data ?? []) as IInvoice[];
+  },
+
+  async getInvoiceById(id: string): Promise<IInvoice> {
+    const response = await apiClient.get(`/finance/invoices/${id}`);
+    const raw = response.data as any;
+    return (raw?.data ?? raw) as IInvoice;
+  },
+
+  async createInvoice(invoiceData: {
+    appId: string;
+    customerName: string;
+    customerEmail?: string;
+    customerPhone?: string;
+    customerAddress?: string;
+    contactId?: string;
+    items: IInvoiceItem[];
+    subtotal: number;
+    taxRate?: number;
+    taxAmount?: number;
+    discount?: number;
+    amount: number;
+    date: string | Date;
+    dueDate: string | Date;
+    projectId?: string;
+    notes?: string;
+    terms?: string;
+  }): Promise<IInvoice> {
+    const response = await apiClient.post('/finance/invoices', invoiceData);
+    return response.data as IInvoice;
+  },
+
+  async updateInvoice(id: string, updates: Partial<IInvoice>): Promise<IInvoice> {
+    const response = await apiClient.patch(`/finance/invoices/${id}`, updates);
+    return response.data as IInvoice;
+  },
+
+  async deleteInvoice(id: string): Promise<{ success: boolean } | any> {
+    const response = await apiClient.delete(`/finance/invoices/${id}`);
+    return response.data;
+  },
+
+  // Receipt API
+  async getReceipts(params?: { appId?: string; invoiceId?: string; page?: number; limit?: number }): Promise<IReceipt[]> {
+    const response = await apiClient.get('/finance/receipts', { params });
+    const raw = response.data as any;
+    return (Array.isArray(raw) ? raw : raw?.data ?? []) as IReceipt[];
+  },
+
+  async getReceiptById(id: string): Promise<IReceipt> {
+    const response = await apiClient.get(`/finance/receipts/${id}`);
+    const raw = response.data as any;
+    return (raw?.data ?? raw) as IReceipt;
+  },
+
+  async createReceipt(receiptData: {
+    appId: string;
+    invoiceId: string;
+    amount: number;
+    paymentMethod: 'cash' | 'bank_transfer' | 'credit_card' | 'check' | 'other';
+    referenceNumber?: string;
+    date: string | Date;
+    description?: string;
+    notes?: string;
+  }): Promise<IReceipt> {
+    const response = await apiClient.post('/finance/receipts', receiptData);
+    return response.data as IReceipt;
+  },
+
+  async updateReceipt(id: string, updates: Partial<IReceipt>): Promise<IReceipt> {
+    const response = await apiClient.patch(`/finance/receipts/${id}`, updates);
+    return response.data as IReceipt;
+  },
+
+  async deleteReceipt(id: string): Promise<{ success: boolean } | any> {
+    const response = await apiClient.delete(`/finance/receipts/${id}`);
+    return response.data;
+  },
+
+  // Expense API
+  async getExpenses(params?: { appId?: string; projectId?: string; status?: string; category?: string; page?: number; limit?: number }): Promise<IExpense[]> {
+    const response = await apiClient.get('/finance/expenses', { params });
+    const raw = response.data as any;
+    return (Array.isArray(raw) ? raw : raw?.data ?? []) as IExpense[];
+  },
+
+  async getExpenseById(id: string): Promise<IExpense> {
+    const response = await apiClient.get(`/finance/expenses/${id}`);
+    const raw = response.data as any;
+    return (raw?.data ?? raw) as IExpense;
+  },
+
+  async createExpense(expenseData: {
+    appId: string;
+    vendor: string;
+    vendorEmail?: string;
+    vendorPhone?: string;
+    category: string;
+    amount: number;
+    status: 'pending' | 'paid';
+    paymentMethod?: 'cash' | 'bank_transfer' | 'credit_card' | 'check' | 'other';
+    date: string | Date;
+    dueDate?: string | Date;
+    paidDate?: string | Date;
+    projectId?: string;
+    description?: string;
+    notes?: string;
+  }): Promise<IExpense> {
+    const response = await apiClient.post('/finance/expenses', expenseData);
+    return response.data as IExpense;
+  },
+
+  async updateExpense(id: string, updates: Partial<IExpense>): Promise<IExpense> {
+    const response = await apiClient.patch(`/finance/expenses/${id}`, updates);
+    return response.data as IExpense;
+  },
+
+  async deleteExpense(id: string): Promise<{ success: boolean } | any> {
+    const response = await apiClient.delete(`/finance/expenses/${id}`);
+    return response.data;
+  },
+
+  // Finance Statistics
+  async getStatistics(params?: { appId?: string; startDate?: string; endDate?: string }): Promise<{
+    totalRevenue: number;
+    paidRevenue: number;
+    remainingRevenue: number;
+    totalExpenses: number;
+    paidExpenses: number;
+    pendingExpenses: number;
+    profit: number;
+    totalDebt: number;
+  }> {
+    const response = await apiClient.get('/finance/statistics', { params });
+    return response.data;
+  },
 };

@@ -5,8 +5,7 @@ import { useAppContext } from './context/AppContext';
 import { LoginPage } from './base/LoginPage';
 import { ProtectedRoute } from './base/ProtectedRoute';
 import SelectAgent from './base/SelectAgent';
-import TaskManager from './app/TaskManager';
-import { GanttChart } from './app/GanttChart';
+import FinanceApp from './app/Finance';
 
 // Component to handle SSO authentication
 function SSOHandler({ children }: { children: React.ReactNode }) {
@@ -71,10 +70,7 @@ function MainLayout() {
         <main>
           <Routes>
             <Route path="/" element={<Navigate to="/home" replace />} />
-            <Route path="/home" element={<TaskManager />} />
-            <Route path="/gantt" element={<GanttChart />} />
-            <Route path="/select-agent" element={<SelectAgent />} />
-            {/* <Route path="/reports" element={<TaskReports />} /> */}
+            <Route path="/home" element={<FinanceApp />} />
           </Routes>
         </main>
       </div>

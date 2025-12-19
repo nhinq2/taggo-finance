@@ -72,7 +72,7 @@ const SelectAgent: React.FC = () => {
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
-                {selectedBot?.name || selectedBot?.appName || 'Select an agent'}
+                {selectedBot?.name || 'Select an agent'}
               </div>
               {!selectedBot && chatbots.length === 0 && (
                 <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -130,7 +130,7 @@ const SelectAgent: React.FC = () => {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
-                            {bot.name || bot.appName || 'Unnamed agent'}
+                            {bot.name || 'Unnamed agent'}
                           </div>
                         </div>
                         {isSelected && (
