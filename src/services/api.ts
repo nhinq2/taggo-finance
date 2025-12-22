@@ -108,8 +108,10 @@ export const chatbotApi = {
 // App API
 export const appApi = {
   async getById(id: string): Promise<IApp> {
-    const response = await apiClient.get(`/app/${id}/proxy`);
-    return response.data as IApp;
+    const response = await apiClient.get(`/app/${id}`);
+    //Decrypt data
+    const data = await encryption.decrypt(response.data);
+    return data as IApp;
   },
 };
 
