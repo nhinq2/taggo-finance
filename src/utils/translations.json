@@ -105,6 +105,13 @@
       "failedToCreateTask": "Failed to create task"
     },
     "login": {
+      "title": "Welcome to Finance",
+      "subtitle": "Manage your financial transactions",
+      "authenticationRequired": "Authentication Required",
+      "authenticationMessage": "Please sign in to the main application to continue using the Finance app.",
+      "signInButton": "Sign in with TaggoAI",
+      "redirectMessage": "You'll be redirected to the main app for authentication and then brought back here.",
+      "termsAndPrivacy": "By signing in, you agree to our Terms of Service and Privacy Policy.",
       "appTitle": "Tasks",
       "appSubtitle": "Create, enhance, and schedule your social content with AI",
       "signInTitle": "Sign in to your account",
@@ -285,6 +292,13 @@
       "failedToCreateTask": "Không thể tạo nhiệm vụ"
     },
     "login": {
+      "title": "Chào mừng đến với Finance",
+      "subtitle": "Quản lý giao dịch tài chính của bạn",
+      "authenticationRequired": "Yêu cầu xác thực",
+      "authenticationMessage": "Vui lòng đăng nhập vào ứng dụng chính để tiếp tục sử dụng ứng dụng Finance.",
+      "signInButton": "Đăng nhập với TaggoAI",
+      "redirectMessage": "Bạn sẽ được chuyển hướng đến ứng dụng chính để xác thực và sau đó quay lại đây.",
+      "termsAndPrivacy": "Bằng cách đăng nhập, bạn đồng ý với Điều khoản Dịch vụ và Chính sách Quyền riêng tư của chúng tôi.",
       "appTitle": "Nhiệm vụ",
       "appSubtitle": "Tạo, nâng cao và lên lịch nội dung xã hội của bạn với AI",
       "signInTitle": "Đăng nhập vào tài khoản của bạn",

@@ -4,7 +4,6 @@ import { Loader2 } from 'lucide-react';
 import { useAppContext } from './context/AppContext';
 import { LoginPage } from './base/LoginPage';
 import { ProtectedRoute } from './base/ProtectedRoute';
-import SelectAgent from './base/SelectAgent';
 import FinanceApp from './app/Finance';
 
 // Component to handle SSO authentication

@@ -5,7 +5,7 @@ import { useAppContext } from '../context/AppContext';
 import InvoiceApp from './Invoice';
 import ReceiptApp from './Receipt';
 import ExpenseApp from './Expense';
-
+import Account from '../base/Account';
 const FinanceApp = () => {
   const { user } = useAppContext();
   const [stats, setStats] = useState({
@@ -65,9 +65,12 @@ const FinanceApp = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-6 max-w-6xl mx-auto">
       <div className="max-w-7xl mx-auto p-6">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Quản Lý Hóa Đơn</h1>
-          <p className="text-gray-600">Theo dõi doanh thu và công nợ</p>
+        <div className="flex items-center justify-between">
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Quản Lý Hóa Đơn</h1>
+            <p className="text-gray-600">Theo dõi doanh thu và công nợ</p>
+          </div>
+          <Account />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -80,7 +83,7 @@ const FinanceApp = () => {
               <TrendingUp className="w-10 h-10 text-blue-500" />
             </div>
           </div>
-          
+
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -90,7 +93,7 @@ const FinanceApp = () => {
               <DollarSign className="w-10 h-10 text-green-500" />
             </div>
           </div>
-          
+
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
